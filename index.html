@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GramVoice Assist — Voice-First Village Service Assistant</title>
+  <style>
+    :root {
+      --primary: #1b6b50;
+      --primary-dark: #134e3a;
+      --accent: #e67e22;
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #616e7c;
+      --border: #d9e2ec;
+      --success: #1e7e34;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      letter-spacing: 0.3px;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    .village-badge {
+      display: inline-block;
+      margin-top: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .section {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .lang-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    select {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      background: #fff;
+    }
+
+    .mic-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 12px 0;
+    }
+
+    .mic-btn {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 2rem;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(27, 107, 80, 0.35);
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .mic-btn.listening {
+      background: #d63031;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    .mic-status {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .transcript-box {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #f9fbfa;
+      font-size: 0.95rem;
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    .sample-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      background: #eaf4f0;
+      color: var(--primary-dark);
+      border: 1px solid #c6e2d7;
+      border-radius: 16px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .match-card {
+      background: #f8faf9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .match-card h4 {
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .match-card p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .fee-summary {
+      background: #fff8ef;
+      border: 1px solid #f5d6b3;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.88rem;
+      margin-top: 8px;
+    }
+
+    .status-timeline {
+      list-style: none;
+      margin-top: 10px;
+    }
+
+    .status-step {
+      padding: 10px 12px;
+      border-left: 3px solid var(--border);
+      margin-left: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      position: relative;
+    }
+
+    .status-step.active {
+      border-left-color: var(--success);
+      color: var(--text);
+      font-weight: 600;
+      background: #eef9f2;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .audio-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-outline {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--primary);
+      background: #fff;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <h1>GramVoice Assist</h1>
+      <p>Voice-First Hyperlocal Service Assistant for Rural Working Women</p>
+      <span class="village-badge">📍 Connected: Village Cluster (No Town Travel Needed)</span>
+    </header>
+
+    <!-- Screen 1: Voice Command Bar -->
+    <div class="section">
+      <div class="section-title">1. Voice Command Bar</div>
+      <div class="lang-row">
+        <label for="langSelect" style="font-size:0.88rem;font-weight:600;">Spoken Language:</label>
+        <select id="langSelect">
+          <option value="en-IN">English (India)</option>
+          <option value="te-IN">తెలుగు (Telugu)</option>
+          <option value="hi-IN">हिन्दी (Hindi)</option>
+        </select>
+      </div>
+
+      <div class="mic-wrapper">
+        <button id="micBtn" class="mic-btn" title="Tap to Speak">🎤</button>
+        <div id="micStatus" class="mic-status">Tap the mic and speak your request hands-free</div>
+      </div>
+
+      <textarea
+        id="transcriptInput"
+        class="transcript-box"
+        placeholder="Live voice transcription appears here... (or tap a sample voice request below)"
+      ></textarea>
+
+      <div class="sample-chips">
+        <button type="button" class="chip" data-sample="Order two rotis and dal for dinner and send fresh vegetables tomorrow morning">
+          Sample 1: Dinner + Morning Vegetables
+        </button>
+        <button type="button" class="chip" data-sample="Send 1 kg rice, milk, and a verified household helper for cleaning at 6 PM">
+          Sample 2: Kirana + Home Helper
+        </button>
+        <button type="button" class="chip" data-sample="రాత్రి భోజనానికి రెండు రోటీలు, పప్పు పంపండి మరియు రేపు ఉదయం తాజా కూరగాయలు పంపండి">
+          Sample 3: తెలుగు వాయిస్ ఆర్డర్
+        </button>
+      </div>
+
+      <button id="parseBtn" class="btn-primary">Understand Voice Request →</button>
+    </div>
+
+    <!-- Screen 2: Smart Request Parser & Local Matching -->
+    <div id="matchSection" class="section hidden">
+      <div class="section-title">2. Smart Parser & Local Village Matches</div>
+      <div id="parsedItemsContainer"></div>
+      <div id="feeSummary" class="fee-summary"></div>
+      <button id="confirmOrderBtn" class="btn-secondary">✓ One-Tap Voice Confirm Order</button>
+    </div>
+
+    <!-- Screen 3: Simple Provider & Delivery Status View -->
+    <div id="statusSection" class="section hidden">
+      <div class="section-title">3. Live Doorstep Delivery & Voice Updates</div>
+      <ul class="status-timeline" id="statusTimeline">
+        <li class="status-step active" data-step="0">1. Voice Confirmed (Order Locked)</li>
+        <li class="status-step" data-step="1">2. Matched with Local Village Provider</li>
+        <li class="status-step" data-step="2">3. Out for Doorstep Delivery</li>
+        <li class="status-step" data-step="3">4. Completed at Doorstep</li>
+      </ul>
+
+      <div class="audio-bar">
+        <button id="readBackBtn" class="btn-outline">🔊 Voice Read-Back</button>
+        <button id="nextStatusBtn" class="btn-outline">Advance Status →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const micBtn = document.getElementById('micBtn');
+    const micStatus = document.getElementById('micStatus');
+    const langSelect = document.getElementById('langSelect');
+    const transcriptInput = document.getElementById('transcriptInput');
+    const parseBtn = document.getElementById('parseBtn');
+    const matchSection = document.getElementById('matchSection');
+    const parsedItemsContainer = document.getElementById('parsedItemsContainer');
+    const feeSummary = document.getElementById('feeSummary');
+    const confirmOrderBtn = document.getElementById('confirmOrderBtn');
+    const statusSection = document.getElementById('statusSection');
+    const readBackBtn = document.getElementById('readBackBtn');
+    const nextStatusBtn = document.getElementById('nextStatusBtn');
+
+    let currentStep = 0;
+    let latestVoiceSummary = '';
+
+    // Sample quick-fill chips for instant demo
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        transcriptInput.value = chip.getAttribute('data-sample');
+        micStatus.textContent = 'Voice sample loaded. Ready to process.';
+      });
+    });
+
+    // Web Speech API (Speech-to-Text)
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      recognition.onstart = () => {
+        micBtn.classList.add('listening');
+        micStatus.textContent = 'Listening... Speak naturally in your language';
+      };
+
+      recognition.onresult = (event) => {
+        let text = '';
+        for (let i = 0; i < event.results.length; i++) {
+          text += event.results[i][0].transcript;
+        }
+        transcriptInput.value = text;
+      };
+
+      recognition.onerror = () => {
+        micBtn.classList.remove('listening');
+        micStatus.textContent = 'Mic unavailable or blocked. You can type or tap a sample above.';
+      };
+
+      recognition.onend = () => {
+        micBtn.classList.remove('listening');
+        micStatus.textContent = 'Voice captured. Tap "Understand Voice Request" below.';
+      };
+    }
+
+    micBtn.addEventListener('click', () => {
+      if (!recognition) {
+        micStatus.textContent = 'Browser speech mic not supported here—use sample buttons or type text.';
+        return;
+      }
+      recognition.lang = langSelect.value;
+      recognition.start();
+    });
+
+    // Voice Read-Back (Text-to-Speech)
+    function speakText(message) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(message);
+      utterance.lang = 'en-IN';
+      utterance.rate = 0.98;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // Smart Request Parser & Local Village Matcher
+    parseBtn.addEventListener('click', () => {
+      const raw = transcriptInput.value.trim();
+      if (!raw) {
+        alert('Please speak or select a sample voice request first.');
+        return;
+      }
+
+      const lower = raw.toLowerCase();
+      const matches = [];
+      let itemTotal = 0;
+
+      // Detect Home-Cooked Food
+      if (
+        lower.includes('roti') ||
+        lower.includes('dal') ||
+        lower.includes('dinner') ||
+        lower.includes('meal') ||
+        raw.includes('రోటీ') ||
+        raw.includes('పప్పు') ||
+        raw.includes('భోజనం')
+      ) {
+        matches.push({
+          category: 'Home-Cooked Meal',
+          provider: 'Lakshmi Home Kitchen (0.6 km in village)',
+          detail: 'Fresh Dinner Meal (2 Rotis + Dal) — Ready in 35 mins',
+          price: 90
+        });
+        itemTotal += 90;
+      }
+
+      // Detect Fresh Vegetables
+      if (
+        lower.includes('vegetable') ||
+        lower.includes('tomato') ||
+        lower.includes('morning') ||
+        raw.includes('కూరగాయలు')
+      ) {
+        matches.push({
+          category: 'Farm-Fresh Vegetables',
+          provider: 'Raju Village Farm Cart (0.9 km)',
+          detail: 'Morning Doorstep Basket (Seasonal Fresh Vegetables)',
+          price: 80
+        });
+        itemTotal += 80;
+      }
+
+      // Detect Kirana Groceries
+      if (
+        lower.includes('rice') ||
+        lower.includes('milk') ||
+        lower.includes('kirana') ||
+        lower.includes('grocery')
+      ) {
+        matches.push({
+          category: 'Local Kirana Essentials',
+          provider: 'Sri Venkateswara Village Kirana (0.4 km)',
+          detail: 'Daily Grocery & Milk Pack',
+          price: 110
+        });
+        itemTotal += 110;
+      }
+
+      // Detect Household Helper
+      if (
+        lower.includes('helper') ||
+        lower.includes('clean') ||
+        lower.includes('chore') ||
+        lower.includes('wash')
+      ) {
+        matches.push({
+          category: 'Verified Household Helper',
+          provider: 'Padma (Verified Local Helper • 4.9★)',
+          detail: '1-Hour Evening Kitchen & Home Cleaning Support',
+          price: 150
+        });
+        itemTotal += 150;
+      }
+
+      // Fallback general request if custom phrase used
+      if (matches.length === 0) {
+        matches.push({
+          category: 'Custom Village Assistance',
+          provider: 'Village Coordinator & Local Kirana Hub (0.8 km)',
+          detail: `Spoken Request: "${raw}"`,
+          price: 100
+        });
+        itemTotal += 100;
+      }
+
+      const villageDeliveryFee = 25; // Transparent rural convenience fee
+      const grandTotal = itemTotal + villageDeliveryFee;
+
+      parsedItemsContainer.innerHTML = matches
+        .map(
+          m => `
+          <div class="match-card">
+            <h4>${m.category} — ₹${m.price}</h4>
+            <p><strong>Provider:</strong> ${m.provider}</p>
+            <p>${m.detail}</p>
+          </div>
+        `
+        )
+        .join('');
+
+      feeSummary.innerHTML = `
+        <strong>Transparent Village Estimate:</strong><br/>
+        • Service & Items Subtotal: ₹${itemTotal}<br/>
+        • Extra Rural Doorstep Delivery Fee: ₹${villageDeliveryFee} <em>(Saves 14 km town trip)</em><br/>
+        <strong>• Total Payable on Delivery: ₹${grandTotal}</strong>
+      `;
+
+      latestVoiceSummary = `Order matched with ${matches.length} local village providers. Total amount including 25 rupees rural doorstep delivery fee is ${grandTotal} rupees. Tap confirm to lock your order.`;
+
+      matchSection.classList.remove('hidden');
+      speakText(latestVoiceSummary);
+    });
+
+    // One-Tap Voice Confirmation
+    confirmOrderBtn.addEventListener('click', () => {
+      currentStep = 0;
+      updateTimeline();
+      statusSection.classList.remove('hidden');
+      const confirmMsg = 'Voice confirmed! Your request is locked and assigned to your local village providers.';
+      latestVoiceSummary = confirmMsg;
+      speakText(confirmMsg);
+    });
+
+    function updateTimeline() {
+      document.querySelectorAll('.status-step').forEach((el, idx) => {
+        if (idx <= currentStep) {
+          el.classList.add('active');
+        } else {
+          el.classList.remove('active');
+        }
+      });
+    }
+
+    readBackBtn.addEventListener('click', () => {
+      speakText(latestVoiceSummary);
+    });
+
+    nextStatusBtn.addEventListener('click', () => {
+      if (currentStep < 3) {
+        currentStep++;
+        updateTimeline();
+        const stepTexts = [
+          'Step 1: Voice confirmed.',
+          'Step 2: Matched with your local village provider.',
+          'Step 3: Out for doorstep delivery in your village.',
+          'Step 4: Order completed at your doorstep. Thank you!'
+        ];
+        latestVoiceSummary = stepTexts[currentStep];
+        speakText(latestVoiceSummary);
+      }
+    });
+  </script>
+</body>
+</html>
