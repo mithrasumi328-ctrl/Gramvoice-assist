@@ -6,7 +6,7 @@ GramVoice Assist
 Hyperlocal, Voice-First Village Service Assistant for Working Women in Rural India
 
 1. The Problem
-• Working women— work-from-home women especially who are staying alone—face greater struggle managing household chores, grocery shopping, and cooking after long working hours due to the lack of available services in villages.
+a• Working women— work-from-home women especially who are staying alone—face greater struggle managing household chores, grocery shopping, and cooking after long working hours due to the lack of available services in villages.
 • Major city delivery and home-service platforms like Zomato, JioMart, or Urban Company do not serve rural villages.
 • Even when willing to pay extra delivery charges, those staying alone are forced to travel 12 to 15 kilometers to nearby towns for basic daily essentials.
 
@@ -21,7 +21,7 @@ Hyperlocal, Voice-First Village Service Assistant for Working Women in Rural Ind
 • Zero-Secret-Key Web Prototype: Runs directly in mobile and desktop browsers (GitHub: https://github.com/mithrasumi328-ctrl/Gramvoice-assist).
 
 4. Launch Plan
-• Phase 1 — Single Village Cluster Pilot: Launch with work-from-home women staying alone and local providers (home-chefs, kirana shops, and verified helpers) in one rural village cluster.
+• Phase 1 — Working women— work-from-home women especially who are staying alone and local providers (home-chefs, kirana shops, and verified helpers) in one rural village cluster.
 • Phase 2 — Feedback & Reliability Optimization: Track repeat weekly voice orders, delivery completion rates, provider earnings, and saved travel time to refine voice accuracy and scheduling.
 • Phase 3 — Multi-Village Cluster Expansion: Replicate the verified local provider playbook across neighboring villages to reduce town travel and support local livelihoods.
 ## Solution
