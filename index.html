@@ -1,21 +1,22 @@
 <!DOCTYPE html>
-<html lang="te">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GramVoice Assist — Paytm-Style 15 km Hyperlocal Voice Hub</title>
+  <title>GramVoice Assist — JioMart-Style 15 km Voice Shopping Hub</title>
   <style>
     :root {
       --primary: #0f4c81;
       --primary-dark: #093256;
       --accent: #00a86b;
-      --warn: #c0392b;
-      --bg: #f3f6fa;
+      --danger: #c0392b;
+      --bg: #f2f6fa;
       --card: #ffffff;
       --text: #1b2430;
       --muted: #5c6b7c;
       --border: #d7e0ea;
       --soft: #eef4fa;
+      --offer: #e6f7ef;
     }
 
     * {
@@ -28,80 +29,81 @@
     body {
       background: var(--bg);
       color: var(--text);
-      padding: 14px;
+      padding: 12px;
       display: flex;
       justify-content: center;
     }
 
     .app {
       width: 100%;
-      max-width: 680px;
+      max-width: 720px;
       background: var(--card);
       border-radius: 16px;
       border: 1px solid var(--border);
       box-shadow: 0 10px 26px rgba(15, 76, 129, 0.08);
       overflow: hidden;
+      padding-bottom: 76px;
+      position: relative;
     }
 
-    .paytm-header {
+    header {
       background: linear-gradient(135deg, var(--primary), var(--primary-dark));
       color: #fff;
-      padding: 18px 20px;
+      padding: 16px 20px;
     }
 
-    .paytm-top {
+    .header-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
-    .brand-title {
-      font-size: 1.35rem;
+    header h1 {
+      font-size: 1.3rem;
+    }
+
+    .radius-badge {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
       font-weight: 700;
     }
 
-    .radius-pill {
-      background: rgba(255, 255, 255, 0.18);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-
-    .paytm-sub {
-      font-size: 0.84rem;
+    header p {
+      font-size: 0.82rem;
       opacity: 0.92;
-      margin-top: 6px;
+      margin-top: 4px;
     }
 
     .section {
-      padding: 16px 20px;
+      padding: 15px 18px;
       border-bottom: 1px solid var(--border);
     }
 
     .section-title {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
       color: var(--primary);
       text-transform: uppercase;
       letter-spacing: 0.4px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    .cat-bar {
+    .main-cats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    .cat-btn {
-      padding: 10px 8px;
+    .main-cat-btn {
+      padding: 10px 6px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--soft);
@@ -111,89 +113,114 @@
       cursor: pointer;
     }
 
-    .cat-btn.active {
+    .main-cat-btn.active {
       background: var(--primary);
       color: #fff;
       border-color: var(--primary);
     }
 
-    .add-item-row {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr auto;
-      gap: 8px;
+    .subcat-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
       margin-bottom: 12px;
     }
 
-    @media (max-width: 540px) {
-      .add-item-row {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 9px 10px;
-      border-radius: 10px;
+    .subcat-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
       border: 1px solid var(--border);
-      font-size: 0.88rem;
       background: #fff;
-      color: var(--text);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
     }
 
-    .items-grid {
+    .subcat-chip.active {
+      background: #e6f2fc;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .grid-3 {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
       gap: 10px;
     }
 
-    .item-card {
+    .prod-card {
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 11px;
-      background: #fafcff;
+      padding: 10px;
+      background: #fcfdff;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 8px;
     }
 
-    .item-card.selected {
-      border-color: var(--primary);
-      background: #f1f7fd;
+    .prod-card.in-cart {
+      border-color: var(--accent);
+      background: #f5fcf9;
     }
 
-    .item-cat-tag {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--primary);
+    .prod-img-box {
+      height: 76px;
+      border-radius: 10px;
       background: var(--soft);
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 6px;
-      margin-bottom: 4px;
-    }
-
-    .item-name {
-      font-size: 0.92rem;
-      font-weight: 700;
-    }
-
-    .item-rate-edit {
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.8rem;
+      justify-content: center;
+      position: relative;
+      font-size: 1.8rem;
+    }
+
+    .disc-pill {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: var(--offer);
+      color: #0b6e45;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .prod-sub {
+      font-size: 0.7rem;
       color: var(--muted);
-      margin-top: 4px;
+      font-weight: 600;
     }
 
-    .item-rate-edit input {
-      width: 82px;
-      padding: 5px 7px;
-      font-size: 0.82rem;
+    .prod-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-top: 2px;
     }
 
-    .qty-row {
+    .prod-price {
+      font-size: 0.84rem;
+      margin-top: 3px;
+    }
+
+    .strike {
+      text-decoration: line-through;
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-left: 4px;
+    }
+
+    .rate-input-mini {
+      width: 72px;
+      padding: 4px 6px;
+      font-size: 0.78rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+    }
+
+    .qty-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -202,7 +229,7 @@
 
     .qty-btn {
       width: 32px;
-      height: 32px;
+      height: 30px;
       border-radius: 8px;
       border: 1px solid var(--primary);
       background: #fff;
@@ -213,43 +240,47 @@
 
     .form-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 10px;
       margin-bottom: 10px;
     }
 
-    @media (max-width: 540px) {
-      .form-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .field-label {
+    label.lbl {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       color: var(--muted);
       margin-bottom: 4px;
     }
 
-    .voice-box {
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .voice-panel {
       background: #f7faff;
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
-    .voice-controls {
+    .voice-top {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .mic-btn {
-      width: 56px;
-      height: 56px;
+      width: 54px;
+      height: 54px;
       border-radius: 50%;
       border: none;
       background: var(--primary);
@@ -261,8 +292,8 @@
       flex-shrink: 0;
     }
 
-    .mic-btn.recording {
-      background: var(--warn);
+    .mic-btn.active {
+      background: var(--danger);
       animation: pulse 1.1s infinite;
     }
 
@@ -278,61 +309,35 @@
       fill: #fff;
     }
 
-    .voice-status {
-      font-size: 0.84rem;
-      color: var(--muted);
-      line-height: 1.35;
-    }
-
-    .mode-switch {
+    .pacing-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin: 10px 0;
+      margin: 8px 0;
     }
 
-    .mode-option {
+    .pacing-card {
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 10px;
-      font-size: 0.8rem;
       background: #fff;
+      font-size: 0.78rem;
       display: flex;
-      align-items: flex-start;
       gap: 7px;
+      align-items: flex-start;
       cursor: pointer;
     }
 
-    .mode-option input {
+    .pacing-card input {
       width: auto;
       margin-top: 2px;
-    }
-
-    .alert-box {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      font-weight: 600;
-    }
-
-    .alert-err {
-      background: #fdecea;
-      color: var(--warn);
-      border: 1px solid #f5c6cb;
-    }
-
-    .alert-ok {
-      background: #e8f7f0;
-      color: #0b6e45;
-      border: 1px solid #b7e4cf;
     }
 
     .btn {
       border: none;
       border-radius: 10px;
       padding: 10px 14px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -348,12 +353,13 @@
       width: 100%;
       padding: 12px;
       margin-top: 10px;
+      font-size: 0.92rem;
     }
 
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      border-radius: 8px;
+    .btn-mini {
+      padding: 5px 9px;
+      font-size: 0.76rem;
+      border-radius: 7px;
       border: 1px solid var(--primary);
       background: #fff;
       color: var(--primary);
@@ -361,23 +367,43 @@
       cursor: pointer;
     }
 
-    .bill-box {
+    .alert {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .alert-err {
+      background: #fdecea;
+      color: var(--danger);
+      border: 1px solid #f5c6cb;
+    }
+
+    .alert-ok {
+      background: #e6f7ef;
+      color: #0b6e45;
+      border: 1px solid #b7e4cf;
+    }
+
+    .bill-card {
       background: #f9fbfd;
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
-      font-size: 0.86rem;
-      line-height: 1.6;
+      font-size: 0.85rem;
     }
 
-    .bill-line {
+    .bill-row {
       display: flex;
       justify-content: space-between;
+      gap: 8px;
+      padding: 5px 0;
       border-bottom: 1px dashed #e2e8f0;
-      padding: 4px 0;
     }
 
-    .bill-total {
+    .bill-grand {
       display: flex;
       justify-content: space-between;
       font-size: 1rem;
@@ -388,36 +414,41 @@
       border-top: 2px solid var(--border);
     }
 
-    .order-card {
+    .order-item {
       border: 1px solid var(--border);
       border-left: 4px solid var(--primary);
       border-radius: 10px;
-      padding: 11px 12px;
-      margin-bottom: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
       background: #fcfdff;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
     }
 
-    .order-head {
+    .sticky-cart {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 696px;
+      background: var(--primary-dark);
+      color: #fff;
+      border-radius: 12px;
+      padding: 10px 16px;
       display: flex;
       justify-content: space-between;
-      font-weight: 700;
-      margin-bottom: 4px;
+      align-items: center;
+      box-shadow: 0 8px 22px rgba(9, 50, 86, 0.25);
+      z-index: 20;
+      font-size: 0.86rem;
     }
 
-    .order-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-      flex-wrap: wrap;
-    }
-
-    .badge {
+    .pill {
       background: var(--soft);
       color: var(--primary);
-      padding: 3px 9px;
+      padding: 2px 9px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
     }
 
@@ -428,62 +459,61 @@
 </head>
 <body>
   <div class="app">
-    <header class="paytm-header">
-      <div class="paytm-top">
-        <div class="brand-title">GramVoice Assist</div>
-        <div class="radius-pill">Service Radius: Max 15 km</div>
+    <header>
+      <div class="header-top">
+        <h1>GramVoice Assist</h1>
+        <span class="radius-badge">15 km Max Delivery Radius</span>
       </div>
-      <div class="paytm-sub">Paytm-Style Multi-Category Hub • Select, Type & Voice Auto-Type Ordering</div>
+      <p>JioMart-Style Catalog • Groceries (with Fruits & Veg), Food & Electronics • Voice Auto-Type</p>
     </header>
 
-    <!-- 1. PAYTM CATEGORIES & CATALOG -->
+    <!-- 1. CATEGORIES, SUBCATEGORIES & PRODUCT CATALOG -->
     <section class="section">
       <div class="section-title">
-        <span>1. Categories & Items (Select & Quantity)</span>
-        <span class="badge" id="activeCatBadge">Groceries</span>
+        <span>1. Browse Categories, Subcategories & Products</span>
+        <span class="pill" id="catSummaryPill">Groceries</span>
       </div>
 
-      <div class="cat-bar">
-        <button type="button" class="cat-btn active" data-cat="Groceries">Groceries</button>
-        <button type="button" class="cat-btn" data-cat="Fruits & Vegetables">Fruits & Vegetables</button>
-        <button type="button" class="cat-btn" data-cat="Food">Food</button>
+      <div class="main-cats">
+        <button type="button" class="main-cat-btn active" data-main="Groceries">1. Groceries</button>
+        <button type="button" class="main-cat-btn" data-main="Food">2. Food</button>
+        <button type="button" class="main-cat-btn" data-main="Electronics">3. Electronics</button>
       </div>
 
-      <div class="add-item-row">
-        <input type="text" id="newItemName" placeholder="Item name (e.g., Rice / Tomato / Meals)" />
-        <input type="number" id="newItemRate" min="0" step="0.01" placeholder="Rate (₹)" />
-        <input type="text" id="newItemUnit" placeholder="Unit (kg/plate)" />
-        <button type="button" class="btn btn-primary" id="addItemBtn">+ Add</button>
-      </div>
+      <div class="subcat-row" id="subcatRow"></div>
 
-      <div id="catalogGrid" class="items-grid"></div>
+      <div id="catalogGrid" class="grid-3"></div>
     </section>
 
-    <!-- 2. VOICE AUTO-TYPE, TYPING & PLACEMENT MODE -->
+    <!-- 2. VOICE AUTO-TYPE, TYPING, SELECTION & DISTANCE -->
     <section class="section">
       <div class="section-title">
-        <span>2. Voice Auto-Type, Typing & Order Mode</span>
-        <span class="badge" id="placementModeBadge">Patience: Manual Place</span>
+        <span>2. Voice Auto-Type, Type, Select & 15 km Delivery</span>
+        <span class="pill" id="pacingPill">Patience: Manual Place</span>
       </div>
 
       <div class="form-grid">
         <div>
-          <label class="field-label" for="customerRef">Customer Name / House</label>
-          <input type="text" id="customerRef" placeholder="Enter customer / location ref" />
+          <label class="lbl" for="custName">Customer / Location Ref</label>
+          <input type="text" id="custName" placeholder="Name or village/house ref" />
         </div>
         <div>
-          <label class="field-label" for="distanceInput">Distance (km — Max 15 km)</label>
-          <input type="number" id="distanceInput" min="0" max="15" step="0.1" placeholder="Enter distance in km (≤ 15)" />
+          <label class="lbl" for="distKm">Distance (km — Max 15 km)</label>
+          <input type="number" id="distKm" min="0" max="15" step="0.1" placeholder="Enter km (≤ 15)" />
+        </div>
+        <div>
+          <label class="lbl" for="delivPerKm">Delivery Charge (₹ / km)</label>
+          <input type="number" id="delivPerKm" min="0" step="0.01" placeholder="Enter ₹ per km" />
+        </div>
+        <div>
+          <label class="lbl" for="fallbackRateInput">Base Rate for New Typed/Spoken Item (₹)</label>
+          <input type="number" id="fallbackRateInput" min="0" step="0.01" placeholder="Set rate if not in catalog" />
         </div>
       </div>
 
       <div class="form-grid">
         <div>
-          <label class="field-label" for="deliveryRuleInput">Delivery Charge Rule (₹ per km)</label>
-          <input type="number" id="deliveryRuleInput" min="0" step="0.01" placeholder="Enter ₹/km (0 if none)" />
-        </div>
-        <div>
-          <label class="field-label" for="voiceLang">Voice Language</label>
+          <label class="lbl" for="voiceLang">Voice Language</label>
           <select id="voiceLang">
             <option value="te-IN">Telugu (te-IN)</option>
             <option value="en-IN">English (en-IN)</option>
@@ -492,432 +522,438 @@
         </div>
       </div>
 
-      <div class="mode-switch">
-        <label class="mode-option">
-          <input type="radio" name="orderPacing" value="manual" checked />
-          <span><strong>Patience / Manual Place:</strong> Voice auto-types & builds bill; you click Place Order.</span>
+      <div class="pacing-row">
+        <label class="pacing-card">
+          <input type="radio" name="pacingMode" value="manual" checked />
+          <span><strong>Patience / Manual Place:</strong> Voice auto-types & shows bill; click Place Order when ready.</span>
         </label>
-        <label class="mode-option">
-          <input type="radio" name="orderPacing" value="auto" />
-          <span><strong>No Patience / Auto Place:</strong> Voice auto-types & places order automatically when ready.</span>
+        <label class="pacing-card">
+          <input type="radio" name="pacingMode" value="auto" />
+          <span><strong>No Patience / Auto Place:</strong> Voice auto-types & places order automatically once items are detected.</span>
         </label>
       </div>
 
-      <div class="voice-box">
-        <div class="voice-controls">
+      <div class="voice-panel">
+        <div class="voice-top">
           <button type="button" class="mic-btn" id="micBtn" title="Speak to Auto-Type Order" aria-label="Speak to Auto-Type Order">
             <svg viewBox="0 0 24 24">
               <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
             </svg>
           </button>
-          <div class="voice-status" id="voiceStatus">
-            Tap mic to speak & auto-type order, select items above, or type directly below.
+          <div id="voiceStatus" style="font-size:0.82rem;color:#5c6b7c;">
+            Tap mic to speak & auto-type any number of items, select products above, or type below.
           </div>
         </div>
 
-        <label class="field-label" for="orderText">Order Text (Voice Auto-Typed / Manual Typed / Selected)</label>
-        <textarea id="orderText" rows="3" placeholder="Example: 2 kg Rice, 1 kg Tomato, 2 plate Meals"></textarea>
+        <label class="lbl" for="orderInput">Order Items (Voice Auto-Typed / Typed / Selected — Unlimited Items)</label>
+        <textarea id="orderInput" rows="3" placeholder="Example: 2 kg Rice, 1 kg Tomato, 2 plate Biryani, 1 LED Bulb"></textarea>
       </div>
 
-      <div id="validationAlert" class="alert-box alert-err hidden"></div>
-      <div id="statusAlert" class="alert-box alert-ok hidden"></div>
+      <div id="errBox" class="alert alert-err hidden"></div>
+      <div id="okBox" class="alert alert-ok hidden"></div>
 
-      <button type="button" class="btn btn-place" id="placeOrderBtn">Place Order Now</button>
+      <button type="button" class="btn btn-place" id="placeBtn">Place Order</button>
     </section>
 
     <!-- 3. DYNAMIC BILL -->
-    <section class="section">
+    <section class="section" id="billSection">
       <div class="section-title">
-        <span>3. Dynamic Bill Breakdown</span>
-        <span class="badge" id="billItemCount">0 Items</span>
+        <span>3. Dynamic Bill (Unlimited Items)</span>
+        <span class="pill" id="billCountPill">0 Items</span>
       </div>
-      <div id="billBox" class="bill-box">No items selected or entered yet.</div>
+      <div id="billCard" class="bill-card">Select, speak, or type items to calculate dynamic bill.</div>
     </section>
 
-    <!-- 4. VENDOR & MANAGEMENT VIEW -->
+    <!-- 4. VENDOR & MANAGEMENT DASHBOARD -->
     <section class="section">
       <div class="section-title">
         <span>4. Vendor & Management Orders View</span>
-        <span class="badge" id="orderCountBadge">0 Orders</span>
+        <span class="pill" id="ordersCountPill">0 Orders</span>
       </div>
-      <div id="ordersList">No orders placed yet.</div>
+      <div id="ordersContainer">No orders placed yet.</div>
     </section>
+  </div>
+
+  <div class="sticky-cart" id="stickyBar">
+    <span id="stickySummary">0 Items • Total: ₹0.00</span>
+    <button type="button" class="btn btn-primary" style="padding:7px 12px;font-size:0.8rem;" onclick="document.getElementById('billSection').scrollIntoView({behavior:'smooth'})">View Bill</button>
   </div>
 
   <script>
     const MAX_KM = 15;
-    let activeCategory = 'Groceries';
-    let catalogItems = [];
+
+    const SUBCATEGORIES_BY_MAIN = {
+      Groceries: ['All', 'Fruits & Vegetables', 'Staples & Grains', 'Oils, Dal & Masala'],
+      Food: ['All', 'Meals & Tiffin', 'Biryani & Specials'],
+      Electronics: ['All', 'Lighting & Power', 'Small Appliances']
+    };
+
+    const PRODUCTS = [
+      // Groceries -> Fruits & Vegetables
+      { id: 'tom', main: 'Groceries', sub: 'Fruits & Vegetables', name: 'Tomato', icon: '🍅', unit: 'kg', rate: 40, mrp: 48, disc: 17, qty: 0 },
+      { id: 'oni', main: 'Groceries', sub: 'Fruits & Vegetables', name: 'Onion', icon: '🧅', unit: 'kg', rate: 38, mrp: 45, disc: 16, qty: 0 },
+      { id: 'ban', main: 'Groceries', sub: 'Fruits & Vegetables', name: 'Banana', icon: '🍌', unit: 'dozen', rate: 50, mrp: 60, disc: 17, qty: 0 },
+      { id: 'app', main: 'Groceries', sub: 'Fruits & Vegetables', name: 'Apple', icon: '🍎', unit: 'kg', rate: 140, mrp: 160, disc: 13, qty: 0 },
+      { id: 'grp', main: 'Groceries', sub: 'Fruits & Vegetables', name: 'Grapes', icon: '🍇', unit: 'kg', rate: 90, mrp: 110, disc: 18, qty: 0 },
+      { id: 'ora', main: 'Groceries', sub: 'Fruits & Vegetables', name: 'Orange', icon: '🍊', unit: 'kg', rate: 80, mrp: 95, disc: 16, qty: 0 },
+
+      // Groceries -> Staples & Grains + Oils, Dal & Masala
+      { id: 'ric', main: 'Groceries', sub: 'Staples & Grains', name: 'Sona Masuri Rice', icon: '🌾', unit: 'kg', rate: 58, mrp: 66, disc: 12, qty: 0 },
+      { id: 'poh', main: 'Groceries', sub: 'Staples & Grains', name: 'Poha', icon: '🥣', unit: 'kg', rate: 52, mrp: 60, disc: 13, qty: 0 },
+      { id: 'dal', main: 'Groceries', sub: 'Oils, Dal & Masala', name: 'Toor Dal', icon: '🫘', unit: 'kg', rate: 135, mrp: 155, disc: 13, qty: 0 },
+      { id: 'msd', main: 'Groceries', sub: 'Oils, Dal & Masala', name: 'Masoor Dal', icon: '🫘', unit: 'kg', rate: 110, mrp: 125, disc: 12, qty: 0 },
+      { id: 'raj', main: 'Groceries', sub: 'Oils, Dal & Masala', name: 'Rajma', icon: '🫘', unit: 'kg', rate: 125, mrp: 140, disc: 11, qty: 0 },
+      { id: 'gnd', main: 'Groceries', sub: 'Oils, Dal & Masala', name: 'Groundnuts', icon: '🥜', unit: 'kg', rate: 130, mrp: 150, disc: 13, qty: 0 },
+      { id: 'goil', main: 'Groceries', sub: 'Oils, Dal & Masala', name: 'Groundnut Oil', icon: '🛢️', unit: 'l', rate: 155, mrp: 175, disc: 11, qty: 0 },
+      { id: 'coil', main: 'Groceries', sub: 'Oils, Dal & Masala', name: 'Coconut Oil', icon: '🥥', unit: 'l', rate: 180, mrp: 200, disc: 10, qty: 0 },
+
+      // Food
+      { id: 'bir', main: 'Food', sub: 'Biryani & Specials', name: 'Biryani', icon: '🍛', unit: 'plate', rate: 150, mrp: 175, disc: 14, qty: 0 },
+      { id: 'mel', main: 'Food', sub: 'Meals & Tiffin', name: 'Meals', icon: '🍽️', unit: 'plate', rate: 110, mrp: 130, disc: 15, qty: 0 },
+      { id: 'idl', main: 'Food', sub: 'Meals & Tiffin', name: 'Idli Combo', icon: '🥘', unit: 'plate', rate: 55, mrp: 65, disc: 15, qty: 0 },
+      { id: 'dos', main: 'Food', sub: 'Meals & Tiffin', name: 'Masala Dosa', icon: '🥞', unit: 'plate', rate: 75, mrp: 90, disc: 17, qty: 0 },
+
+      // Electronics
+      { id: 'blb', main: 'Electronics', sub: 'Lighting & Power', name: 'LED Bulb', icon: '💡', unit: 'pc', rate: 95, mrp: 120, disc: 21, qty: 0 },
+      { id: 'ext', main: 'Electronics', sub: 'Lighting & Power', name: 'Extension Board', icon: '🔌', unit: 'pc', rate: 260, mrp: 310, disc: 16, qty: 0 },
+      { id: 'ket', main: 'Electronics', sub: 'Small Appliances', name: 'Electric Kettle', icon: '⚡', unit: 'pc', rate: 690, mrp: 850, disc: 19, qty: 0 }
+    ];
+
+    let activeMain = 'Groceries';
+    let activeSub = 'All';
     let orders = [];
     let isListening = false;
     let recognition = null;
-    let finalVoiceText = '';
-    let autoPlaceTimer = null;
+    let finalVoiceBuffer = '';
+    let autoSubmitTimer = null;
 
     const el = {
-      activeCatBadge: document.getElementById('activeCatBadge'),
+      catSummaryPill: document.getElementById('catSummaryPill'),
+      subcatRow: document.getElementById('subcatRow'),
       catalogGrid: document.getElementById('catalogGrid'),
-      newItemName: document.getElementById('newItemName'),
-      newItemRate: document.getElementById('newItemRate'),
-      newItemUnit: document.getElementById('newItemUnit'),
-      addItemBtn: document.getElementById('addItemBtn'),
-      customerRef: document.getElementById('customerRef'),
-      distanceInput: document.getElementById('distanceInput'),
-      deliveryRuleInput: document.getElementById('deliveryRuleInput'),
+      custName: document.getElementById('custName'),
+      distKm: document.getElementById('distKm'),
+      delivPerKm: document.getElementById('delivPerKm'),
+      fallbackRateInput: document.getElementById('fallbackRateInput'),
       voiceLang: document.getElementById('voiceLang'),
       micBtn: document.getElementById('micBtn'),
       voiceStatus: document.getElementById('voiceStatus'),
-      orderText: document.getElementById('orderText'),
-      validationAlert: document.getElementById('validationAlert'),
-      statusAlert: document.getElementById('statusAlert'),
-      placeOrderBtn: document.getElementById('placeOrderBtn'),
-      billBox: document.getElementById('billBox'),
-      billItemCount: document.getElementById('billItemCount'),
-      ordersList: document.getElementById('ordersList'),
-      orderCountBadge: document.getElementById('orderCountBadge'),
-      placementModeBadge: document.getElementById('placementModeBadge')
+      orderInput: document.getElementById('orderInput'),
+      pacingPill: document.getElementById('pacingPill'),
+      errBox: document.getElementById('errBox'),
+      okBox: document.getElementById('okBox'),
+      placeBtn: document.getElementById('placeBtn'),
+      billCountPill: document.getElementById('billCountPill'),
+      billCard: document.getElementById('billCard'),
+      ordersCountPill: document.getElementById('ordersCountPill'),
+      ordersContainer: document.getElementById('ordersContainer'),
+      stickySummary: document.getElementById('stickySummary')
     };
 
-    function getOrderPacingMode() {
-      const checked = document.querySelector('input[name="orderPacing"]:checked');
+    function getPacing() {
+      const checked = document.querySelector('input[name="pacingMode"]:checked');
       return checked ? checked.value : 'manual';
     }
 
-    function updatePacingBadge() {
-      const mode = getOrderPacingMode();
-      el.placementModeBadge.textContent = mode === 'auto' ? 'No Patience: Auto Place' : 'Patience: Manual Place';
-    }
-
-    document.querySelectorAll('input[name="orderPacing"]').forEach((r) => {
+    document.querySelectorAll('input[name="pacingMode"]').forEach((r) => {
       r.addEventListener('change', () => {
-        updatePacingBadge();
-        recalculateAll();
+        el.pacingPill.textContent = getPacing() === 'auto' ? 'No Patience: Auto Place' : 'Patience: Manual Place';
       });
     });
 
-    document.querySelectorAll('.cat-btn').forEach((btn) => {
+    document.querySelectorAll('.main-cat-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.cat-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.main-cat-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
-        activeCategory = btn.dataset.cat;
-        el.activeCatBadge.textContent = activeCategory;
+        activeMain = btn.dataset.main;
+        activeSub = 'All';
+        el.catSummaryPill.textContent = activeMain;
+        renderSubcats();
         renderCatalog();
       });
     });
 
-    el.addItemBtn.addEventListener('click', () => {
-      const name = el.newItemName.value.trim();
-      const rateVal = parseFloat(el.newItemRate.value);
-      const unit = el.newItemUnit.value.trim() || 'unit';
+    function renderSubcats() {
+      const subs = SUBCATEGORIES_BY_MAIN[activeMain] || ['All'];
+      el.subcatRow.innerHTML = subs
+        .map(
+          (s) => `
+          <button type="button" class="subcat-chip ${s === activeSub ? 'active' : ''}" onclick="selectSub('${s.replace(/'/g, "\\'")}')">${s}</button>
+        `
+        )
+        .join('');
+    }
 
-      if (!name || !Number.isFinite(rateVal) || rateVal < 0) {
-        showError('Please enter a valid item name and rate (₹) to add to catalog.');
-        return;
+    function selectSub(sub) {
+      activeSub = sub;
+      renderSubcats();
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const list = PRODUCTS.filter(
+        (p) => p.main === activeMain && (activeSub === 'All' || p.sub === activeSub)
+      );
+
+      el.catalogGrid.innerHTML = list
+        .map(
+          (p) => `
+          <div class="prod-card ${p.qty > 0 ? 'in-cart' : ''}">
+            <div>
+              <div class="prod-img-box">
+                <span class="disc-pill">${p.disc}% OFF</span>
+                <span>${p.icon}</span>
+              </div>
+              <div class="prod-sub">${escapeHtml(p.sub)} • ${escapeHtml(p.unit)}</div>
+              <div class="prod-name">${escapeHtml(p.name)}</div>
+              <div class="prod-price">
+                Rate ₹ <input type="number" min="0" step="0.01" class="rate-input-mini" value="${p.rate}" onchange="updateProdRate('${p.id}', this.value)" />
+                <span class="strike">₹${p.mrp}</span>
+              </div>
+            </div>
+            <div class="qty-bar">
+              <button type="button" class="qty-btn" onclick="stepProdQty('${p.id}', -1)">-</button>
+              <strong style="font-size:0.82rem;">${p.qty} ${escapeHtml(p.unit)}</strong>
+              <button type="button" class="qty-btn" onclick="stepProdQty('${p.id}', 1)">+</button>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function updateProdRate(id, valStr) {
+      const prod = PRODUCTS.find((p) => p.id === id);
+      if (!prod) return;
+      const num = parseFloat(valStr);
+      if (Number.isFinite(num) && num >= 0) {
+        prod.rate = num;
+        syncOrderTextFromCatalog();
+        recalcBill();
       }
-
-      clearError();
-      catalogItems.push({
-        id: 'ITM-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-        name,
-        category: activeCategory,
-        rate: rateVal,
-        unit,
-        qty: 0
-      });
-
-      el.newItemName.value = '';
-      el.newItemRate.value = '';
-      el.newItemUnit.value = '';
-      renderCatalog();
-      recalculateAll();
-    });
-
-    function changeQty(id, delta) {
-      const item = catalogItems.find((i) => i.id === id);
-      if (!item) return;
-      item.qty = Math.max(0, Number((item.qty + delta).toFixed(2)));
-      syncSelectedToText();
-      renderCatalog();
-      recalculateAll();
     }
 
-    function changeRate(id, newRateStr) {
-      const item = catalogItems.find((i) => i.id === id);
-      if (!item) return;
-      const val = parseFloat(newRateStr);
-      item.rate = Number.isFinite(val) && val >= 0 ? val : null;
-      syncSelectedToText();
-      recalculateAll();
+    function stepProdQty(id, delta) {
+      const prod = PRODUCTS.find((p) => p.id === id);
+      if (!prod) return;
+      prod.qty = Math.max(0, Number((prod.qty + delta).toFixed(2)));
+      syncOrderTextFromCatalog();
+      renderCatalog();
+      recalcBill();
     }
 
-    function syncSelectedToText() {
-      const selected = catalogItems.filter((i) => i.qty > 0);
+    function syncOrderTextFromCatalog() {
+      const selected = PRODUCTS.filter((p) => p.qty > 0);
       if (selected.length > 0) {
-        el.orderText.value = selected
-          .map((i) => `${i.qty} ${i.unit} ${i.name}`)
+        el.orderInput.value = selected
+          .map((p) => `${p.qty} ${p.unit} ${p.name}`)
           .join(', ');
       }
     }
 
-    function renderCatalog() {
-      const filtered = catalogItems.filter((i) => i.category === activeCategory);
-      if (filtered.length === 0) {
-        el.catalogGrid.innerHTML = `<div style="font-size:0.84rem;color:#5c6b7c;">No items added in ${activeCategory} yet. Add an item above or type/speak your order.</div>`;
-        return;
-      }
+    // Unlimited item segmentation: splits on commas, semicolons, newlines, or explicit quantity+unit item boundaries
+    function extractUnlimitedItems(rawText) {
+      const normalized = rawText
+        .replace(/(\d+(?:\.\d+)?)\s*(kgs?|grams?|gms?|g|liters?|litres?|l|plates?|pcs?|pieces?|packs?|dozens?|cages?)\s+/gi, '\n$1 $2 ')
+        .replace(/,|;|\band\b/gi, '\n');
 
-      el.catalogGrid.innerHTML = filtered
-        .map(
-          (item) => `
-          <div class="item-card ${item.qty > 0 ? 'selected' : ''}">
-            <div>
-              <span class="item-cat-tag">${item.category}</span>
-              <div class="item-name">${escapeHtml(item.name)}</div>
-              <div class="item-rate-edit">
-                <span>Rate ₹:</span>
-                <input type="number" min="0" step="0.01" value="${item.rate ?? ''}" onchange="changeRate('${item.id}', this.value)" />
-                <span>/ ${escapeHtml(item.unit)}</span>
-              </div>
-            </div>
-            <div class="qty-row">
-              <button type="button" class="qty-btn" onclick="changeQty('${item.id}', -1)">-</button>
-              <strong style="font-size:0.84rem;">${item.qty} ${escapeHtml(item.unit)}</strong>
-              <button type="button" class="qty-btn" onclick="changeQty('${item.id}', 1)">+</button>
-            </div>
-          </div>
-        `
-        )
-        .join('');
-    }
-
-    function parseTextLines(rawText) {
-      const parts = rawText
-        .split(/,|;|\n|\band\b/i)
+      const chunks = normalized
+        .split('\n')
         .map((s) => s.trim())
         .filter(Boolean);
 
-      return parts.map((part) => {
-        const rateMatch = part.match(/(?:@|rs\.?|inr|₹)\s*(\d+(?:\.\d+)?)/i);
-        const inlineRate = rateMatch ? parseFloat(rateMatch[1]) : null;
-        const withoutRate = part.replace(/(?:@|rs\.?|inr|₹)\s*\d+(?:\.\d+)?/gi, '').trim();
+      const defaultRate = parseFloat(el.fallbackRateInput.value);
+      const hasDefaultRate = el.fallbackRateInput.value.trim() !== '' && Number.isFinite(defaultRate) && defaultRate >= 0;
 
-        const qtyMatch = withoutRate.match(/^(\d+(?:\.\d+)?)\s*([a-zA-Z]+)?\s+(.+)$/);
+      const parsed = [];
+
+      for (const chunk of chunks) {
+        const rateMatch = chunk.match(/(?:@|rs\.?|inr|₹)\s*(\d+(?:\.\d+)?)/i);
+        const inlineRate = rateMatch ? parseFloat(rateMatch[1]) : null;
+        const cleanChunk = chunk.replace(/(?:@|rs\.?|inr|₹)\s*\d+(?:\.\d+)?/gi, '').trim();
+        if (!cleanChunk) continue;
+
+        const m = cleanChunk.match(/^(\d+(?:\.\d+)?)\s*(kgs?|grams?|gms?|g|liters?|litres?|l|plates?|pcs?|pieces?|packs?|dozens?|cages?)?\s+(.+)$/i);
         let qty = 1;
         let unit = 'unit';
-        let namePart = withoutRate;
+        let nameStr = cleanChunk;
 
-        if (qtyMatch) {
-          qty = parseFloat(qtyMatch[1]) || 1;
-          if (qtyMatch[2]) unit = qtyMatch[2].toLowerCase();
-          namePart = qtyMatch[3].trim();
+        if (m) {
+          qty = parseFloat(m[1]) || 1;
+          unit = (m[2] || 'unit').toLowerCase();
+          nameStr = m[3].trim();
         }
 
-        const matchedCatalog = catalogItems.find(
-          (c) =>
-            c.name.toLowerCase() === namePart.toLowerCase() ||
-            namePart.toLowerCase().includes(c.name.toLowerCase()) ||
-            c.name.toLowerCase().includes(namePart.toLowerCase())
+        const lowerName = nameStr.toLowerCase();
+        const found = PRODUCTS.find(
+          (p) =>
+            lowerName === p.name.toLowerCase() ||
+            lowerName.includes(p.name.toLowerCase()) ||
+            p.name.toLowerCase().includes(lowerName)
         );
 
-        const finalName = matchedCatalog ? matchedCatalog.name : namePart;
-        const finalUnit = qtyMatch && qtyMatch[2] ? unit : (matchedCatalog ? matchedCatalog.unit : unit);
-        const finalCategory = matchedCatalog ? matchedCatalog.category : activeCategory;
-        const finalRate =
+        const rate =
           inlineRate !== null && Number.isFinite(inlineRate)
             ? inlineRate
-            : (matchedCatalog && Number.isFinite(matchedCatalog.rate) ? matchedCatalog.rate : null);
+            : found
+            ? found.rate
+            : hasDefaultRate
+            ? defaultRate
+            : null;
 
-        const lineTotal = finalRate !== null ? Number((qty * finalRate).toFixed(2)) : null;
+        const amount = rate !== null ? Number((qty * rate).toFixed(2)) : null;
 
-        return {
-          name: finalName,
-          category: finalCategory,
+        parsed.push({
+          name: found ? found.name : nameStr,
+          category: found ? `${found.main} (${found.sub})` : activeMain,
           qty,
-          unit: finalUnit,
-          rate: finalRate,
-          lineTotal
-        };
-      });
+          unit: m && m[2] ? unit : found ? found.unit : unit,
+          rate,
+          amount
+        });
+      }
+
+      return parsed;
     }
 
-    function buildDynamicBill() {
-      const rawText = el.orderText.value.trim();
-      const distVal = parseFloat(el.distanceInput.value);
-      const ratePerKmVal = parseFloat(el.deliveryRuleInput.value);
+    function recalcBill() {
+      const raw = el.orderInput.value.trim();
+      const distRaw = el.distKm.value.trim();
+      const distVal = parseFloat(distRaw);
+      const hasDist = distRaw !== '' && Number.isFinite(distVal);
 
-      const hasDistance = el.distanceInput.value.trim() !== '' && Number.isFinite(distVal);
-      if (hasDistance && distVal > MAX_KM) {
-        return {
-          valid: false,
-          reason: `Delivery blocked: Distance (${distVal} km) exceeds the strict ${MAX_KM} km service limit.`,
-          lines: [],
-          subtotal: 0,
-          deliveryFee: 0,
-          total: 0,
-          distanceKm: distVal
-        };
+      if (hasDist && distVal > MAX_KM) {
+        showErr(`Delivery blocked: ${distVal} km exceeds the ${MAX_KM} km limit.`);
+        el.billCard.innerHTML = `Order blocked because distance (${distVal} km) is above ${MAX_KM} km.`;
+        el.stickySummary.textContent = `Exceeds ${MAX_KM} km limit`;
+        return { valid: false, lines: [] };
       }
 
-      if (hasDistance && distVal < 0) {
-        return {
-          valid: false,
-          reason: 'Distance cannot be negative.',
-          lines: [],
-          subtotal: 0,
-          deliveryFee: 0,
-          total: 0,
-          distanceKm: distVal
-        };
+      if (hasDist && distVal < 0) {
+        showErr('Distance cannot be negative.');
+        return { valid: false, lines: [] };
       }
 
-      if (!rawText) {
-        return {
-          valid: false,
-          reason: '',
-          lines: [],
-          subtotal: 0,
-          deliveryFee: 0,
-          total: 0,
-          distanceKm: hasDistance ? distVal : 0
-        };
+      if (!raw) {
+        clearErr();
+        el.billCountPill.textContent = '0 Items';
+        el.billCard.innerHTML = 'Select, speak, or type items to calculate dynamic bill.';
+        el.stickySummary.textContent = '0 Items • Total: ₹0.00';
+        return { valid: false, lines: [] };
       }
 
-      const lines = parseTextLines(rawText);
-      const missingRateLines = lines.filter((l) => l.rate === null || !Number.isFinite(l.rate));
+      const lines = extractUnlimitedItems(raw);
+      el.billCountPill.textContent = `${lines.length} ${lines.length === 1 ? 'Item' : 'Items'}`;
 
-      if (missingRateLines.length > 0) {
-        const names = missingRateLines.map((m) => m.name).join(', ');
-        return {
-          valid: false,
-          reason: `Rate not set for: ${names}. Add rate in catalog or specify rate (e.g., "2 kg Rice @ 60"). No dummy price applied.`,
-          lines,
-          subtotal: 0,
-          deliveryFee: 0,
-          total: 0,
-          distanceKm: hasDistance ? distVal : 0
-        };
-      }
+      const missingRate = lines.filter((l) => l.rate === null);
+      const perKm = parseFloat(el.delivPerKm.value);
+      const effectivePerKm = Number.isFinite(perKm) && perKm >= 0 ? perKm : 0;
+      const deliveryFee = hasDist ? Number((distVal * effectivePerKm).toFixed(2)) : 0;
 
-      const subtotal = Number(lines.reduce((sum, l) => sum + l.lineTotal, 0).toFixed(2));
-      const effectiveRatePerKm = Number.isFinite(ratePerKmVal) && ratePerKmVal >= 0 ? ratePerKmVal : 0;
-      const deliveryFee = hasDistance ? Number((distVal * effectiveRatePerKm).toFixed(2)) : 0;
-      const total = Number((subtotal + deliveryFee).toFixed(2));
-
-      return {
-        valid: true,
-        reason: '',
-        lines,
-        subtotal,
-        deliveryFee,
-        total,
-        distanceKm: hasDistance ? distVal : 0
-      };
-    }
-
-    function recalculateAll() {
-      const bill = buildDynamicBill();
-
-      if (bill.reason) {
-        showError(bill.reason);
+      if (missingRate.length > 0) {
+        const names = missingRate.map((x) => x.name).join(', ');
+        showErr(`Rate required for: ${names}. Set rate in catalog, enter Base Rate above, or add "@ rate" (e.g., "2 kg Poha @ 50").`);
       } else {
-        clearError();
+        clearErr();
       }
 
-      el.billItemCount.textContent = `${bill.lines.length} ${bill.lines.length === 1 ? 'Item' : 'Items'}`;
+      const subtotal = Number(
+        lines.reduce((acc, l) => acc + (l.amount !== null ? l.amount : 0), 0).toFixed(2)
+      );
+      const grandTotal = Number((subtotal + deliveryFee).toFixed(2));
 
-      if (bill.lines.length === 0) {
-        el.billBox.innerHTML = 'No items selected or entered yet.';
-        return bill;
-      }
-
-      const linesHtml = bill.lines
-        .map(
-          (l) => `
-          <div class="bill-line">
-            <span>${escapeHtml(l.name)} (${escapeHtml(l.category)}) — ${l.qty} ${escapeHtml(l.unit)} × ₹${l.rate ?? '?'}</span>
-            <strong>${l.lineTotal !== null ? '₹' + l.lineTotal.toFixed(2) : 'Rate Required'}</strong>
-          </div>
-        `
-        )
-        .join('');
-
-      el.billBox.innerHTML = `
-        ${linesHtml}
-        <div class="bill-line">
+      el.billCard.innerHTML = `
+        ${lines
+          .map(
+            (l, idx) => `
+            <div class="bill-row">
+              <span>${idx + 1}. <strong>${escapeHtml(l.name)}</strong> (${escapeHtml(l.category)}) — ${l.qty} ${escapeHtml(l.unit)} × ${l.rate !== null ? '₹' + l.rate : 'Rate Required'}</span>
+              <strong>${l.amount !== null ? '₹' + l.amount.toFixed(2) : 'Pending Rate'}</strong>
+            </div>
+          `
+          )
+          .join('')}
+        <div class="bill-row">
           <span>Items Subtotal</span>
-          <strong>₹${bill.subtotal.toFixed(2)}</strong>
+          <strong>₹${subtotal.toFixed(2)}</strong>
         </div>
-        <div class="bill-line">
-          <span>Delivery Charge (${bill.distanceKm} km / Max ${MAX_KM} km)</span>
-          <strong>₹${bill.deliveryFee.toFixed(2)}</strong>
+        <div class="bill-row">
+          <span>Delivery Fee (${hasDist ? distVal + ' km' : '0 km'} / Max ${MAX_KM} km)</span>
+          <strong>₹${deliveryFee.toFixed(2)}</strong>
         </div>
-        <div class="bill-total">
+        <div class="bill-grand">
           <span>Total Payable</span>
-          <span>₹${bill.total.toFixed(2)}</span>
+          <span>₹${grandTotal.toFixed(2)}</span>
         </div>
       `;
 
-      return bill;
+      el.stickySummary.textContent = `${lines.length} Items • Total: ₹${grandTotal.toFixed(2)}`;
+
+      return {
+        valid: missingRate.length === 0 && lines.length > 0,
+        lines,
+        subtotal,
+        deliveryFee,
+        grandTotal,
+        distanceKm: hasDist ? distVal : 0
+      };
     }
 
-    function placeCurrentOrder(placedVia) {
-      const bill = recalculateAll();
-      if (!bill.valid || bill.lines.length === 0) {
-        if (!bill.reason) {
-          showError('Please select, type, or speak at least one item with a valid rate before placing an order.');
+    function submitOrder(modeLabel) {
+      const bill = recalcBill();
+      if (!bill.valid) {
+        if (!el.errBox.textContent) {
+          showErr('Add items with valid rates before placing an order.');
         }
         return false;
       }
 
-      const orderId = 'ORD-' + String(Date.now()).slice(-6);
-      const newOrder = {
-        id: orderId,
-        customer: el.customerRef.value.trim() || 'Walk-in / Voice Customer',
+      const id = 'GVA-' + String(Date.now()).slice(-6);
+      orders.unshift({
+        id,
+        customer: el.custName.value.trim() || 'Customer',
         distanceKm: bill.distanceKm,
         lines: bill.lines,
         subtotal: bill.subtotal,
         deliveryFee: bill.deliveryFee,
-        total: bill.total,
-        placedVia,
-        status: 'Order Placed',
+        total: bill.grandTotal,
+        mode: modeLabel,
+        status: 'Order Confirmed',
         time: new Date().toLocaleTimeString()
-      };
+      });
 
-      orders.unshift(newOrder);
       renderOrders();
-      showStatus(`Order ${orderId} placed (${placedVia}) — Total: ₹${bill.total.toFixed(2)}`);
+      showOk(`Order ${id} placed (${modeLabel}) — ${bill.lines.length} items, Total ₹${bill.grandTotal.toFixed(2)}.`);
       return true;
     }
 
-    el.placeOrderBtn.addEventListener('click', () => {
-      placeCurrentOrder('Manual Confirm');
-    });
+    el.placeBtn.addEventListener('click', () => submitOrder('Manual Confirm'));
 
     function renderOrders() {
-      el.orderCountBadge.textContent = `${orders.length} ${orders.length === 1 ? 'Order' : 'Orders'}`;
+      el.ordersCountPill.textContent = `${orders.length} ${orders.length === 1 ? 'Order' : 'Orders'}`;
       if (orders.length === 0) {
-        el.ordersList.innerHTML = 'No orders placed yet.';
+        el.ordersContainer.innerHTML = 'No orders placed yet.';
         return;
       }
 
-      el.ordersList.innerHTML = orders
+      el.ordersContainer.innerHTML = orders
         .map(
           (o) => `
-          <div class="order-card">
-            <div class="order-head">
+          <div class="order-item">
+            <div style="display:flex;justify-content:space-between;font-weight:700;">
               <span>${o.id} • ${escapeHtml(o.customer)}</span>
               <span>₹${o.total.toFixed(2)}</span>
             </div>
-            <div style="font-size:0.78rem;color:#5c6b7c;">
-              Time: ${o.time} | Distance: ${o.distanceKm} km | Mode: ${escapeHtml(o.placedVia)} | Status: <strong>${escapeHtml(o.status)}</strong>
+            <div style="font-size:0.75rem;color:#5c6b7c;margin-top:2px;">
+              ${o.time} | Distance: ${o.distanceKm} km | ${escapeHtml(o.mode)} | Status: <strong>${escapeHtml(o.status)}</strong>
             </div>
-            <div style="margin-top:5px;">
-              ${o.lines.map((i) => `${escapeHtml(i.name)} (${i.qty} ${escapeHtml(i.unit)} = ₹${i.lineTotal})`).join(', ')}
+            <div style="margin-top:4px;">
+              ${o.lines.map((i) => `${escapeHtml(i.name)} (${i.qty} ${escapeHtml(i.unit)} = ₹${i.amount})`).join(', ')}
             </div>
-            <div class="order-actions">
-              <button type="button" class="btn-sm" onclick="updateOrderStatus('${o.id}', 'Accepted by Vendor')">Accept</button>
-              <button type="button" class="btn-sm" onclick="updateOrderStatus('${o.id}', 'Out for Delivery')">Out for Delivery</button>
-              <button type="button" class="btn-sm" onclick="updateOrderStatus('${o.id}', 'Delivered')">Delivered</button>
+            <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+              <button type="button" class="btn-mini" onclick="setStatus('${o.id}', 'Packed by Vendor')">Pack</button>
+              <button type="button" class="btn-mini" onclick="setStatus('${o.id}', 'Out for Delivery')">Out for Delivery</button>
+              <button type="button" class="btn-mini" onclick="setStatus('${o.id}', 'Delivered')">Delivered</button>
             </div>
           </div>
         `
@@ -925,33 +961,32 @@
         .join('');
     }
 
-    function updateOrderStatus(orderId, status) {
-      const target = orders.find((o) => o.id === orderId);
-      if (!target) return;
-      target.status = status;
+    function setStatus(id, st) {
+      const ord = orders.find((x) => x.id === id);
+      if (!ord) return;
+      ord.status = st;
       renderOrders();
-      showStatus(`Order ${orderId} status updated to: ${status}`);
+      showOk(`Order ${id} updated to: ${st}`);
     }
 
-    // Voice Auto-Typing + Manual/Auto Order Placement
+    // Speech Recognition Auto-Typing
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
     el.micBtn.addEventListener('click', () => {
       if (!SpeechRec) {
-        showError('Browser speech recognition is not supported here. Please select or type your order.');
+        showErr('Voice recognition is unavailable in this browser. Type or select items.');
         return;
       }
-
       if (!isListening) {
-        startVoiceAutoType();
+        beginVoice();
       } else {
-        stopVoiceAutoType();
+        endVoice();
       }
     });
 
-    function startVoiceAutoType() {
-      clearTimeout(autoPlaceTimer);
-      finalVoiceText = el.orderText.value.trim();
+    function beginVoice() {
+      clearTimeout(autoSubmitTimer);
+      finalVoiceBuffer = el.orderInput.value.trim();
       recognition = new SpeechRec();
       recognition.lang = el.voiceLang.value;
       recognition.interimResults = true;
@@ -959,7 +994,7 @@
 
       recognition.onstart = () => {
         isListening = true;
-        el.micBtn.classList.add('recording');
+        el.micBtn.classList.add('active');
         el.voiceStatus.textContent = 'Listening & auto-typing your order...';
       };
 
@@ -967,40 +1002,40 @@
         let interim = '';
         let finals = '';
         for (let i = event.resultIndex; i < event.results.length; i++) {
-          const chunk = event.results[i][0].transcript;
+          const t = event.results[i][0].transcript;
           if (event.results[i].isFinal) {
-            finals += chunk + ' ';
+            finals += t + ' ';
           } else {
-            interim += chunk;
+            interim += t;
           }
         }
         if (finals.trim()) {
-          finalVoiceText = (finalVoiceText + ' ' + finals.trim()).trim();
+          finalVoiceBuffer = (finalVoiceBuffer + ' ' + finals.trim()).trim();
         }
-        el.orderText.value = (finalVoiceText + ' ' + interim).trim();
-        recalculateAll();
+        el.orderInput.value = (finalVoiceBuffer + ' ' + interim).trim();
+        const bill = recalcBill();
 
-        if (getOrderPacingMode() === 'auto' && finals.trim()) {
-          clearTimeout(autoPlaceTimer);
-          autoPlaceTimer = setTimeout(() => {
-            placeCurrentOrder('Voice Auto-Place (No Patience)');
+        if (getPacing() === 'auto' && bill.valid) {
+          clearTimeout(autoSubmitTimer);
+          autoSubmitTimer = setTimeout(() => {
+            submitOrder('Voice Auto-Place');
           }, 1200);
         }
       };
 
-      recognition.onerror = (err) => {
+      recognition.onerror = (e) => {
         isListening = false;
-        el.micBtn.classList.remove('recording');
-        el.voiceStatus.textContent = `Voice error (${err.error}). You can select or type directly.`;
+        el.micBtn.classList.remove('active');
+        el.voiceStatus.textContent = `Voice error (${e.error}). Select or type directly.`;
       };
 
       recognition.onend = () => {
         isListening = false;
-        el.micBtn.classList.remove('recording');
-        el.voiceStatus.textContent = 'Voice capture stopped. Text is ready.';
-        const bill = recalculateAll();
-        if (getOrderPacingMode() === 'auto' && bill.valid) {
-          placeCurrentOrder('Voice Auto-Place (No Patience)');
+        el.micBtn.classList.remove('active');
+        el.voiceStatus.textContent = 'Voice stopped. Order text ready.';
+        const bill = recalcBill();
+        if (getPacing() === 'auto' && bill.valid) {
+          submitOrder('Voice Auto-Place');
         }
       };
 
@@ -1008,50 +1043,52 @@
         recognition.start();
       } catch (_) {
         isListening = false;
-        el.micBtn.classList.remove('recording');
-        el.voiceStatus.textContent = 'Could not start microphone.';
+        el.micBtn.classList.remove('active');
+        el.voiceStatus.textContent = 'Microphone could not start.';
       }
     }
 
-    function stopVoiceAutoType() {
-      clearTimeout(autoPlaceTimer);
+    function endVoice() {
+      clearTimeout(autoSubmitTimer);
       try {
         recognition?.stop();
       } catch (_) {}
       isListening = false;
-      el.micBtn.classList.remove('recording');
+      el.micBtn.classList.remove('active');
     }
 
-    el.orderText.addEventListener('input', recalculateAll);
-    el.distanceInput.addEventListener('input', recalculateAll);
-    el.deliveryRuleInput.addEventListener('input', recalculateAll);
+    el.orderInput.addEventListener('input', recalcBill);
+    el.distKm.addEventListener('input', recalcBill);
+    el.delivPerKm.addEventListener('input', recalcBill);
+    el.fallbackRateInput.addEventListener('input', recalcBill);
 
-    function showError(msg) {
-      el.validationAlert.textContent = msg;
-      el.validationAlert.classList.remove('hidden');
+    function showErr(msg) {
+      el.errBox.textContent = msg;
+      el.errBox.classList.remove('hidden');
     }
 
-    function clearError() {
-      el.validationAlert.textContent = '';
-      el.validationAlert.classList.add('hidden');
+    function clearErr() {
+      el.errBox.textContent = '';
+      el.errBox.classList.add('hidden');
     }
 
-    function showStatus(msg) {
-      el.statusAlert.textContent = msg;
-      el.statusAlert.classList.remove('hidden');
+    function showOk(msg) {
+      el.okBox.textContent = msg;
+      el.okBox.classList.remove('hidden');
     }
 
-    function escapeHtml(str) {
-      return String(str)
+    function escapeHtml(s) {
+      return String(s)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
 
+    renderSubcats();
     renderCatalog();
     renderOrders();
-    updatePacingBadge();
+    recalcBill();
   </script>
 </body>
 </html>
