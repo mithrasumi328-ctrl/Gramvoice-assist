@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GramVoice Assist — Voice-First Hyperlocal Service Assistant</title>
+  <title>GramVoice Assist — Unified Hyperlocal Voice Super-App</title>
   <style>
     :root {
       --primary: #1b6b50;
@@ -15,6 +15,7 @@
       --muted: #616e7c;
       --border: #d9e2ec;
       --success: #1e7e34;
+      --danger: #c0392b;
     }
 
     * {
@@ -34,7 +35,7 @@
 
     .app-container {
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       background: var(--card);
       border-radius: 20px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
@@ -55,18 +56,39 @@
     }
 
     header p {
-      font-size: 0.85rem;
-      opacity: 0.9;
+      font-size: 0.84rem;
+      opacity: 0.92;
       margin-top: 4px;
     }
 
-    .village-badge {
+    .service-banner {
       display: inline-block;
       margin-top: 10px;
-      background: rgba(255, 255, 255, 0.16);
-      padding: 4px 12px;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 5px 14px;
       border-radius: 999px;
       font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .category-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 12px 16px;
+      background: #eef6f2;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .cat-pill {
+      background: #ffffff;
+      border: 1px solid #cce3d8;
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary-dark);
     }
 
     .section {
@@ -90,17 +112,36 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       gap: 10px;
     }
 
-    select, input[type="text"], input[type="number"] {
+    .lang-row label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      min-width: 145px;
+    }
+
+    select, input[type="text"], input[type="number"], input[type="tel"], input[type="url"] {
       flex: 1;
       padding: 10px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       background: #fff;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0;
+      font-size: 0.84rem;
+      color: var(--text);
+      background: #f8faf9;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
     }
 
     .mic-wrapper {
@@ -143,8 +184,8 @@
     }
 
     .mic-status {
-      margin-top: 10px;
-      font-size: 0.88rem;
+      margin-top: 8px;
+      font-size: 0.84rem;
       color: var(--muted);
       text-align: center;
       line-height: 1.4;
@@ -159,14 +200,25 @@
 
     .transcript-box {
       width: 100%;
-      margin-top: 12px;
+      margin-top: 10px;
       padding: 12px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: #f9fbfa;
       font-size: 0.95rem;
-      min-height: 78px;
+      min-height: 80px;
       resize: vertical;
+    }
+
+    .warning-banner {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #fdecea;
+      color: var(--danger);
+      border: 1px solid #f5c6cb;
+      font-size: 0.84rem;
+      font-weight: 600;
     }
 
     .btn-primary {
@@ -225,12 +277,12 @@
     }
 
     .match-card h4 {
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       color: var(--text);
     }
 
     .match-card p {
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       color: var(--muted);
       margin-top: 4px;
     }
@@ -256,7 +308,6 @@
       margin-left: 8px;
       font-size: 0.9rem;
       color: var(--muted);
-      position: relative;
     }
 
     .status-step.active {
@@ -281,7 +332,7 @@
       background: #fff;
       color: var(--primary);
       font-weight: 600;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       cursor: pointer;
     }
 
@@ -301,7 +352,7 @@
       border-radius: 10px;
       padding: 10px 12px;
       margin-bottom: 10px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
     }
 
     .order-log-header {
@@ -314,7 +365,7 @@
 
     .order-log-meta {
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       margin-bottom: 4px;
     }
 
@@ -327,21 +378,51 @@
       border-radius: 10px;
       border: 1px dashed var(--border);
     }
+
+    .terms-box {
+      background: #f4f7f5;
+      padding: 12px 16px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    details.owner-config {
+      margin-top: 10px;
+      background: #f8faf9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.82rem;
+    }
+
+    details.owner-config summary {
+      font-weight: 700;
+      color: var(--primary-dark);
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <div class="app-container">
     <header>
       <h1>GramVoice Assist</h1>
-      <p>Voice-First Hyperlocal Service Assistant</p>
-      <span class="village-badge">Dynamic Multi-Category Voice & Billing Engine</span>
+      <p>Unified Voice-First Hyperlocal Service Hub for Working Women</p>
+      <span class="service-banner">Service Coverage: Up to 15 km Radius | Multi-Category Delivery</span>
     </header>
 
-    <!-- Screen 1: Voice Command Bar -->
+    <div class="category-strip">
+      <div class="cat-pill">Food & Meals</div>
+      <div class="cat-pill">Groceries</div>
+      <div class="cat-pill">Fruits & Veg</div>
+      <div class="cat-pill">Home Services</div>
+    </div>
+
     <div class="section">
-      <div class="section-title">1. Voice Command Bar</div>
+      <div class="section-title">1. Voice & Order Input</div>
+
       <div class="lang-row">
-        <label for="langSelect" style="font-size:0.88rem;font-weight:600;">Spoken Language:</label>
+        <label for="langSelect">Spoken Language:</label>
         <select id="langSelect">
           <option value="en-IN">English (India)</option>
           <option value="te-IN">Telugu (India)</option>
@@ -350,13 +431,27 @@
       </div>
 
       <div class="lang-row">
-        <label for="customerNameInput" style="font-size:0.88rem;font-weight:600;">Customer Name:</label>
+        <label for="customerNameInput">Customer Name:</label>
         <input type="text" id="customerNameInput" placeholder="" />
       </div>
 
       <div class="lang-row">
-        <label for="distanceKmInput" style="font-size:0.88rem;font-weight:600;">Delivery Distance (km):</label>
-        <input type="number" id="distanceKmInput" min="0" step="0.5" placeholder="" />
+        <label for="customerPhoneInput">Customer Phone / Address:</label>
+        <input type="text" id="customerPhoneInput" placeholder="" />
+      </div>
+
+      <div class="lang-row">
+        <label for="distanceKmInput">Delivery Distance (km):</label>
+        <input type="number" id="distanceKmInput" min="0" max="50" step="0.5" placeholder="" />
+      </div>
+
+      <div id="distanceWarning" class="warning-banner hidden">
+        Service Notice: Current delivery coverage is strictly up to 15 km. Please enter a distance of 15 km or less.
+      </div>
+
+      <div class="toggle-row">
+        <input type="checkbox" id="autoPlaceToggle" />
+        <label for="autoPlaceToggle" style="cursor:pointer;"><strong>Instant Voice-to-Order Mode:</strong> Auto-confirm & send order immediately after voice stops</label>
       </div>
 
       <div class="mic-wrapper">
@@ -365,7 +460,7 @@
             <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
           </svg>
         </button>
-        <div id="micStatus" class="mic-status">Tap Mic icon to record voice and transcribe automatically</div>
+        <div id="micStatus" class="mic-status"></div>
       </div>
 
       <textarea
@@ -374,25 +469,23 @@
         placeholder=""
       ></textarea>
 
-      <button type="button" id="parseBtn" class="btn-primary">Calculate Dynamic Order & Bill</button>
+      <button type="button" id="parseBtn" class="btn-primary">Generate Dynamic Order & Bill</button>
     </div>
 
-    <!-- Screen 2: Dynamic Item & Bill Breakdown -->
     <div id="matchSection" class="section hidden">
-      <div class="section-title">2. Dynamic Items, Quantities, Rates & Bill</div>
+      <div class="section-title">2. Dynamic Items, Categories, Rates & Bill</div>
       <div id="parsedItemsContainer"></div>
       <div id="feeSummary" class="fee-summary"></div>
-      <button type="button" id="confirmOrderBtn" class="btn-secondary">One-Tap Voice Confirm Order</button>
+      <button type="button" id="confirmOrderBtn" class="btn-secondary">Confirm Order & Send to Management</button>
     </div>
 
-    <!-- Screen 3: Live Provider & Delivery Status View -->
     <div id="statusSection" class="section hidden">
-      <div class="section-title">3. Live Delivery & Voice Updates</div>
+      <div class="section-title">3. Live Order Tracking & Voice Read-Back</div>
       <ul class="status-timeline" id="statusTimeline">
         <li class="status-step active" data-step="0">1. Order Confirmed & Logged</li>
-        <li class="status-step" data-step="1">2. Assigned to Local Provider</li>
-        <li class="status-step" data-step="2">3. Out for Delivery</li>
-        <li class="status-step" data-step="3">4. Delivered</li>
+        <li class="status-step" data-step="1">2. Assigned to Local Vendor / Provider</li>
+        <li class="status-step" data-step="2">3. Out for Doorstep Delivery</li>
+        <li class="status-step" data-step="3">4. Delivered at Doorstep</li>
       </ul>
 
       <div class="audio-bar">
@@ -400,20 +493,40 @@
         <button type="button" id="nextStatusBtn" class="btn-outline">Advance Status</button>
       </div>
 
-      <button type="button" id="whatsappShareBtn" class="btn-whatsapp">Send Order Bill & Proof on WhatsApp</button>
+      <button type="button" id="whatsappShareBtn" class="btn-whatsapp">Send Order Bill to Owner / Vendor on WhatsApp</button>
     </div>
 
-    <!-- Screen 4: Confirmed Orders Proof Log (Customer + Owner / Vendor / Management) -->
     <div class="section">
       <div class="section-title">
-        <span>4. Confirmed Orders Proof Log</span>
+        <span>4. Live Orders Dashboard (Customer & Management)</span>
         <span id="orderCountBadge" class="proof-badge">0 Orders</span>
       </div>
+      <div id="syncStatusMsg" style="font-size:0.78rem;color:#1b6b50;margin-bottom:8px;"></div>
       <div id="orderHistoryContainer"></div>
+
       <div class="audio-bar">
-        <button type="button" id="exportOrdersBtn" class="btn-outline">Copy Order Proof Report</button>
+        <button type="button" id="exportOrdersBtn" class="btn-outline">Copy Full Orders Report</button>
         <button type="button" id="clearOrdersBtn" class="btn-outline">Clear Log</button>
       </div>
+
+      <details class="owner-config">
+        <summary>Owner / Management Receiver Settings (WhatsApp & Cloud Link)</summary>
+        <div style="margin-top:8px;">
+          <div class="lang-row">
+            <label for="ownerWhatsappInput">Owner WhatsApp (with 91):</label>
+            <input type="tel" id="ownerWhatsappInput" placeholder="" />
+          </div>
+          <div class="lang-row">
+            <label for="sheetWebhookInput">Cloud Receiver URL (Optional):</label>
+            <input type="url" id="sheetWebhookInput" placeholder="" />
+          </div>
+          <button type="button" id="saveSettingsBtn" class="btn-outline" style="width:100%;">Save Receiver Settings</button>
+        </div>
+      </details>
+    </div>
+
+    <div class="terms-box">
+      <strong>Service Terms & Conditions:</strong> Unified multi-category doorstep service (Food, Groceries, Fruits & Vegetables, Home Services) currently operates within a <strong>15 km radius</strong>. Item prices follow dynamic daily market rates and delivery fees scale dynamically with distance up to 15 km.
     </div>
   </div>
 
@@ -422,7 +535,10 @@
     const micStatus = document.getElementById('micStatus');
     const langSelect = document.getElementById('langSelect');
     const customerNameInput = document.getElementById('customerNameInput');
+    const customerPhoneInput = document.getElementById('customerPhoneInput');
     const distanceKmInput = document.getElementById('distanceKmInput');
+    const distanceWarning = document.getElementById('distanceWarning');
+    const autoPlaceToggle = document.getElementById('autoPlaceToggle');
     const transcriptInput = document.getElementById('transcriptInput');
     const parseBtn = document.getElementById('parseBtn');
     const matchSection = document.getElementById('matchSection');
@@ -435,16 +551,46 @@
     const whatsappShareBtn = document.getElementById('whatsappShareBtn');
     const orderHistoryContainer = document.getElementById('orderHistoryContainer');
     const orderCountBadge = document.getElementById('orderCountBadge');
+    const syncStatusMsg = document.getElementById('syncStatusMsg');
     const exportOrdersBtn = document.getElementById('exportOrdersBtn');
     const clearOrdersBtn = document.getElementById('clearOrdersBtn');
+    const ownerWhatsappInput = document.getElementById('ownerWhatsappInput');
+    const sheetWebhookInput = document.getElementById('sheetWebhookInput');
+    const saveSettingsBtn = document.getElementById('saveSettingsBtn');
 
     let currentStep = 0;
     let latestVoiceSummary = '';
     let currentParsedOrder = null;
     let activeOrderId = null;
     let finalTranscriptBuffer = '';
+    let recordedAudioBlob = null;
 
-    const STORAGE_KEY = 'gramvoice_orders_proof_dynamic_v3';
+    const MAX_SERVICE_DISTANCE_KM = 15;
+    const STORAGE_KEY = 'gramvoice_unified_orders_v6';
+    const SETTINGS_KEY = 'gramvoice_receiver_settings_v2';
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        if (!raw) return;
+        const cfg = JSON.parse(raw);
+        if (cfg.ownerWhatsapp) ownerWhatsappInput.value = cfg.ownerWhatsapp;
+        if (cfg.sheetWebhook) sheetWebhookInput.value = cfg.sheetWebhook;
+      } catch (_) {}
+    }
+
+    saveSettingsBtn.addEventListener('click', () => {
+      try {
+        localStorage.setItem(
+          SETTINGS_KEY,
+          JSON.stringify({
+            ownerWhatsapp: ownerWhatsappInput.value.trim(),
+            sheetWebhook: sheetWebhookInput.value.trim()
+          })
+        );
+        syncStatusMsg.textContent = 'Receiver settings saved.';
+      } catch (_) {}
+    });
 
     function loadOrders() {
       try {
@@ -466,11 +612,7 @@
       orderCountBadge.textContent = `${orders.length} ${orders.length === 1 ? 'Order' : 'Orders'}`;
 
       if (orders.length === 0) {
-        orderHistoryContainer.innerHTML = `
-          <div class="empty-log">
-            No confirmed orders yet. Speak or type an order above and tap "One-Tap Voice Confirm Order" to save order details here.
-          </div>
-        `;
+        orderHistoryContainer.innerHTML = `<div class="empty-log">0</div>`;
         return;
       }
 
@@ -479,16 +621,29 @@
           (ord) => `
           <div class="order-log-card">
             <div class="order-log-header">
-              <span>${ord.id} • ${ord.customer}</span>
+              <span>${ord.id} • ${ord.customer} ${ord.phone ? '(' + ord.phone + ')' : ''}</span>
               <span>Total: Rs. ${ord.total}</span>
             </div>
             <div class="order-log-meta">Time: ${ord.timestamp} | Distance: ${ord.distanceLabel} (Delivery: Rs. ${ord.deliveryFee}) | Status: <strong>${ord.status}</strong></div>
             <div><strong>Items & Bill:</strong> ${ord.itemsSummary}</div>
-            <div style="margin-top:3px;color:#616e7c;font-size:0.78rem;"><strong>Input Text:</strong> "${ord.requestText}"</div>
+            <div style="margin-top:3px;color:#616e7c;font-size:0.78rem;"><strong>Order Text:</strong> ${ord.requestText}</div>
           </div>
         `
         )
         .join('');
+    }
+
+    function detectCategory(itemNameLower) {
+      if (/\b(biryani|meal|meals|dinner|lunch|dosa|idli|roti|rotis|chapati|fried\s*rice|curry|parotta|pulao)\b/.test(itemNameLower)) {
+        return 'Food & Meals';
+      }
+      if (/\b(banana|apple|grape|grapes|mango|orange|papaya|guava|watermelon|pomegranate|fruit|fruits|tomato|onion|potato|brinjal|okra|carrot|cabbage|spinach|vegetable|vegetables)\b/.test(itemNameLower)) {
+        return 'Fruits & Vegetables';
+      }
+      if (/\b(helper|clean|cleaning|maid|wash|ironing|plumbing|electrician|service)\b/.test(itemNameLower)) {
+        return 'Home Services';
+      }
+      return 'Groceries & Kirana';
     }
 
     function parseSegmentDynamically(rawSegment) {
@@ -538,23 +693,27 @@
         .replace(/^(of|for|the)\s+/i, '')
         .replace(/\b\w/g, (c) => c.toUpperCase());
 
-      // Dynamic rate derived from explicit rate/amount or keyword weight without fixed hardcoded catalog
-      let derivedBaseRate = 65;
       const lowerName = displayName.toLowerCase();
-      if (/\b(biryani|meal|dinner|lunch|helper|oil|ghee|dry\s*fruit|cashew|almond)\b/.test(lowerName)) {
-        derivedBaseRate = 120;
-      } else if (/\b(rice|dal|flour|atta|sugar|vegetable|veggies|fruit|banana|apple|grape|mango)\b/.test(lowerName)) {
-        derivedBaseRate = 75;
-      } else if (/\b(milk|curd|dosa|idli|roti|chapati|bread|egg|eggs)\b/.test(lowerName)) {
-        derivedBaseRate = 45;
+      const category = detectCategory(lowerName);
+
+      let marketBaseRate = 65;
+      if (category === 'Food & Meals') {
+        marketBaseRate = /\b(biryani|meal|dinner|lunch|pulao)\b/.test(lowerName) ? 140 : 45;
+      } else if (category === 'Home Services') {
+        marketBaseRate = 150;
+      } else if (category === 'Fruits & Vegetables') {
+        marketBaseRate = /\b(apple|mango|grape|pomegranate)\b/.test(lowerName) ? 110 : 50;
+      } else {
+        marketBaseRate = /\b(oil|ghee|dal|cashew|almond)\b/.test(lowerName) ? 130 : 55;
       }
 
-      const unitRate = explicitRate && explicitRate > 0 ? Math.round(explicitRate) : derivedBaseRate;
+      const unitRate = explicitRate && explicitRate > 0 ? Math.round(explicitRate) : marketBaseRate;
       const amount = explicitAmount && explicitAmount > 0 ? Math.round(explicitAmount) : Math.round(qty * unitRate);
       const mrp = Math.round(unitRate * 1.08);
 
       return {
         name: displayName || 'Item',
+        category,
         qty,
         unit,
         rate: unitRate,
@@ -563,15 +722,168 @@
       };
     }
 
-    function calculateDynamicDeliveryCharge(distanceInputVal, itemCount) {
+    function calculateDynamicDelivery(distanceInputVal, itemCount) {
       const dist = parseFloat(distanceInputVal);
       if (!Number.isFinite(dist) || dist <= 0) {
-        return { distanceLabel: 'Not specified', deliveryFee: 0 };
+        distanceWarning.classList.add('hidden');
+        return { valid: true, distanceLabel: '0 km', deliveryFee: 0 };
       }
+      if (dist > MAX_SERVICE_DISTANCE_KM) {
+        distanceWarning.classList.remove('hidden');
+        return { valid: false, distanceLabel: `${dist} km (Exceeds 15 km limit)`, deliveryFee: 0 };
+      }
+      distanceWarning.classList.add('hidden');
       const extraItemsFee = itemCount > 2 ? (itemCount - 2) * 4 : 0;
       const fee = Math.round(10 + dist * 7 + extraItemsFee);
-      return { distanceLabel: `${dist} km`, deliveryFee: fee };
+      return { valid: true, distanceLabel: `${dist} km`, deliveryFee: fee };
     }
+
+    function generateDynamicBill(autoConfirmAfter) {
+      const raw = transcriptInput.value.trim();
+      if (!raw) {
+        matchSection.classList.add('hidden');
+        return false;
+      }
+
+      const segments = raw
+        .split(/,|;|\n|\band\b|\bplus\b/gi)
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const items = segments
+        .map(parseSegmentDynamically)
+        .filter((item) => item !== null);
+
+      if (items.length === 0) return false;
+
+      const deliveryInfo = calculateDynamicDelivery(distanceKmInput.value, items.length);
+      if (!deliveryInfo.valid) {
+        matchSection.classList.add('hidden');
+        return false;
+      }
+
+      const subtotal = items.reduce((sum, i) => sum + i.amount, 0);
+      const totalMrp = items.reduce((sum, i) => sum + Math.round(i.mrp * i.qty), 0);
+      const grandTotal = subtotal + deliveryInfo.deliveryFee;
+
+      currentParsedOrder = {
+        requestText: raw,
+        items,
+        itemsSummary: items
+          .map((i) => `${i.qty} ${i.unit} x ${i.name} [${i.category}] (@Rs.${i.rate} = Rs.${i.amount})`)
+          .join(', '),
+        subtotal,
+        totalMrp,
+        deliveryFee: deliveryInfo.deliveryFee,
+        distanceLabel: deliveryInfo.distanceLabel,
+        total: grandTotal
+      };
+
+      parsedItemsContainer.innerHTML = items
+        .map(
+          (item) => `
+          <div class="match-card">
+            <h4>${item.qty} ${item.unit} x ${item.name} (${item.category}) — Rs. ${item.amount}</h4>
+            <p>Market Rate: Rs. ${item.rate}/${item.unit} | MRP: Rs. ${item.mrp}/${item.unit}</p>
+          </div>
+        `
+        )
+        .join('');
+
+      feeSummary.innerHTML = `
+        <strong>Dynamic Bill Summary:</strong><br/>
+        • Total Items: ${items.length}<br/>
+        • Items Subtotal: Rs. ${subtotal} (MRP Total: Rs. ${totalMrp})<br/>
+        • Distance-Based Delivery (${deliveryInfo.distanceLabel} / Max 15 km): Rs. ${deliveryInfo.deliveryFee}<br/>
+        <strong>• Total Payable Bill: Rs. ${grandTotal}</strong>
+      `;
+
+      latestVoiceSummary = `${items.length} items. Subtotal ${subtotal} rupees. Delivery ${deliveryInfo.deliveryFee} rupees. Total ${grandTotal} rupees.`;
+      matchSection.classList.remove('hidden');
+
+      if (autoConfirmAfter) {
+        confirmAndDispatchOrder();
+      }
+      return true;
+    }
+
+    transcriptInput.addEventListener('input', () => generateDynamicBill(false));
+    distanceKmInput.addEventListener('input', () => generateDynamicBill(false));
+
+    parseBtn.addEventListener('click', () => {
+      const ok = generateDynamicBill(false);
+      if (!ok) {
+        transcriptInput.focus();
+        return;
+      }
+      speakText(latestVoiceSummary);
+    });
+
+    async function pushOrderToCloud(orderRecord) {
+      const webhookUrl = sheetWebhookInput.value.trim();
+      if (!webhookUrl) return;
+      try {
+        syncStatusMsg.textContent = 'Syncing order to Cloud Receiver...';
+        await fetch(webhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderRecord)
+        });
+        syncStatusMsg.textContent = `Order ${orderRecord.id} synced to Cloud Receiver.`;
+      } catch (_) {
+        syncStatusMsg.textContent = 'Saved locally. Check Cloud URL for remote sync.';
+      }
+    }
+
+    function confirmAndDispatchOrder() {
+      if (!currentParsedOrder) return;
+
+      currentStep = 0;
+      updateTimeline();
+      statusSection.classList.remove('hidden');
+
+      const now = new Date();
+      const timestamp = now.toLocaleString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+
+      const orderId = 'GVA-' + String(now.getTime()).slice(-6);
+      activeOrderId = orderId;
+      const customerName = customerNameInput.value.trim() || 'Customer';
+      const customerPhone = customerPhoneInput.value.trim();
+
+      const newOrderRecord = {
+        id: orderId,
+        customer: customerName,
+        phone: customerPhone,
+        timestamp,
+        requestText: currentParsedOrder.requestText,
+        itemsSummary: currentParsedOrder.itemsSummary,
+        subtotal: currentParsedOrder.subtotal,
+        deliveryFee: currentParsedOrder.deliveryFee,
+        distanceLabel: currentParsedOrder.distanceLabel,
+        total: currentParsedOrder.total,
+        status: '1. Order Confirmed'
+      };
+
+      const orders = loadOrders();
+      orders.unshift(newOrderRecord);
+      saveOrders(orders);
+      renderOrderHistory();
+      pushOrderToCloud(newOrderRecord);
+
+      const confirmMsg = `Order ${orderId} confirmed for ${customerName}. Total bill ${newOrderRecord.total} rupees.`;
+      latestVoiceSummary = confirmMsg;
+      speakText(confirmMsg);
+    }
+
+    confirmOrderBtn.addEventListener('click', confirmAndDispatchOrder);
 
     let mediaRecorder = null;
     let audioChunks = [];
@@ -581,7 +893,6 @@
     async function toggleMicRecording() {
       if (!isRecording) {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          micStatus.textContent = 'Microphone access not available in this browser. Type your order in the box below.';
           return;
         }
 
@@ -599,15 +910,20 @@
 
           mediaRecorder.onstop = () => {
             stream.getTracks().forEach((track) => track.stop());
-            const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-            const audioUrl = URL.createObjectURL(audioBlob);
-            const sizeKb = Math.max(1, Math.round(audioBlob.size / 1024));
+            recordedAudioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+            const audioUrl = URL.createObjectURL(recordedAudioBlob);
+            const sizeKb = Math.max(1, Math.round(recordedAudioBlob.size / 1024));
 
-            const typedText = transcriptInput.value.trim();
             micStatus.innerHTML = `
-              <div>Voice recorded (${sizeKb} KB). ${typedText ? 'Text ready: "' + typedText + '"' : 'If speech did not auto-type, type or edit in the box below.'}</div>
+              <div>${sizeKb} KB</div>
               <audio class="recorded-audio-player" controls src="${audioUrl}"></audio>
             `;
+
+            if (transcriptInput.value.trim()) {
+              generateDynamicBill(autoPlaceToggle.checked);
+            } else {
+              transcriptInput.focus();
+            }
           };
 
           const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -633,6 +949,7 @@
                   finalTranscriptBuffer = (finalTranscriptBuffer + ' ' + finals.trim()).trim();
                 }
                 transcriptInput.value = (finalTranscriptBuffer + ' ' + interim).trim();
+                generateDynamicBill(false);
               };
 
               activeRecognition.onerror = () => {};
@@ -645,11 +962,9 @@
           mediaRecorder.start();
           isRecording = true;
           micBtn.classList.add('listening');
-          micStatus.textContent = 'Listening & recording... Speak clearly, then tap Mic icon again to stop.';
         } catch (err) {
           isRecording = false;
           micBtn.classList.remove('listening');
-          micStatus.textContent = 'Microphone permission blocked or unavailable. Type your order directly in the text box.';
         }
       } else {
         isRecording = false;
@@ -679,112 +994,6 @@
       window.speechSynthesis.speak(utterance);
     }
 
-    parseBtn.addEventListener('click', () => {
-      const raw = transcriptInput.value.trim();
-      if (!raw) {
-        alert('Please speak or type your order in the box first.');
-        return;
-      }
-
-      const segments = raw
-        .split(/,|;|\n|\band\b|\bplus\b/gi)
-        .map((s) => s.trim())
-        .filter(Boolean);
-
-      const items = segments
-        .map(parseSegmentDynamically)
-        .filter((item) => item !== null);
-
-      const subtotal = items.reduce((sum, i) => sum + i.amount, 0);
-      const totalMrp = items.reduce((sum, i) => sum + Math.round(i.mrp * i.qty), 0);
-      const { distanceLabel, deliveryFee } = calculateDynamicDeliveryCharge(distanceKmInput.value, items.length);
-      const grandTotal = subtotal + deliveryFee;
-
-      currentParsedOrder = {
-        requestText: raw,
-        items,
-        itemsSummary: items
-          .map((i) => `${i.qty} ${i.unit} x ${i.name} (@Rs.${i.rate} = Rs.${i.amount})`)
-          .join(', '),
-        subtotal,
-        totalMrp,
-        deliveryFee,
-        distanceLabel,
-        total: grandTotal
-      };
-
-      parsedItemsContainer.innerHTML = items
-        .map(
-          (item) => `
-          <div class="match-card">
-            <h4>${item.qty} ${item.unit} x ${item.name} — Rs. ${item.amount}</h4>
-            <p>Rate: Rs. ${item.rate}/${item.unit} | MRP: Rs. ${item.mrp}/${item.unit}</p>
-          </div>
-        `
-        )
-        .join('');
-
-      feeSummary.innerHTML = `
-        <strong>Dynamic Bill Summary:</strong><br/>
-        • Total Line Items: ${items.length}<br/>
-        • Items Subtotal: Rs. ${subtotal} (MRP Total: Rs. ${totalMrp})<br/>
-        • Delivery Fee (${distanceLabel}): Rs. ${deliveryFee}<br/>
-        <strong>• Total Payable Bill: Rs. ${grandTotal}</strong>
-      `;
-
-      latestVoiceSummary = `${items.length} items calculated. Subtotal is ${subtotal} rupees. Delivery fee for ${distanceLabel} is ${deliveryFee} rupees. Total bill is ${grandTotal} rupees.`;
-
-      matchSection.classList.remove('hidden');
-      speakText(latestVoiceSummary);
-    });
-
-    confirmOrderBtn.addEventListener('click', () => {
-      if (!currentParsedOrder) {
-        alert('Please click "Calculate Dynamic Order & Bill" first.');
-        return;
-      }
-
-      currentStep = 0;
-      updateTimeline();
-      statusSection.classList.remove('hidden');
-
-      const now = new Date();
-      const timestamp = now.toLocaleString('en-IN', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-      });
-
-      const orderId = 'GVA-' + String(now.getTime()).slice(-6);
-      activeOrderId = orderId;
-      const customerName = customerNameInput.value.trim() || 'Customer';
-
-      const newOrderRecord = {
-        id: orderId,
-        customer: customerName,
-        timestamp,
-        requestText: currentParsedOrder.requestText,
-        itemsSummary: currentParsedOrder.itemsSummary,
-        subtotal: currentParsedOrder.subtotal,
-        deliveryFee: currentParsedOrder.deliveryFee,
-        distanceLabel: currentParsedOrder.distanceLabel,
-        total: currentParsedOrder.total,
-        status: '1. Order Confirmed'
-      };
-
-      const orders = loadOrders();
-      orders.unshift(newOrderRecord);
-      saveOrders(orders);
-      renderOrderHistory();
-
-      const confirmMsg = `Order ${orderId} confirmed for ${customerName}. Total bill is ${newOrderRecord.total} rupees.`;
-      latestVoiceSummary = confirmMsg;
-      speakText(confirmMsg);
-    });
-
     function updateTimeline() {
       document.querySelectorAll('.status-step').forEach((el, idx) => {
         if (idx <= currentStep) {
@@ -805,15 +1014,15 @@
         updateTimeline();
         const stepLabels = [
           '1. Order Confirmed',
-          '2. Assigned to Provider',
-          '3. Out for Delivery',
-          '4. Delivered'
+          '2. Assigned to Local Vendor',
+          '3. Out for Doorstep Delivery',
+          '4. Delivered at Doorstep'
         ];
         const stepTexts = [
           'Order confirmed.',
-          'Assigned to local provider.',
-          'Out for delivery.',
-          'Order delivered.'
+          'Assigned to local vendor.',
+          'Out for doorstep delivery.',
+          'Delivered at doorstep.'
         ];
         latestVoiceSummary = stepTexts[currentStep];
         speakText(latestVoiceSummary);
@@ -833,36 +1042,32 @@
     whatsappShareBtn.addEventListener('click', () => {
       const orders = loadOrders();
       const latest = orders[0];
-      if (!latest) {
-        alert('Confirm an order first to send bill and proof.');
-        return;
-      }
+      if (!latest) return;
+
+      const cleanOwnerPhone = ownerWhatsappInput.value.replace(/\D/g, '');
+      const baseWa = cleanOwnerPhone ? `https://wa.me/${cleanOwnerPhone}` : `https://wa.me/`;
       const msg =
-        `GramVoice Assist Order Bill & Proof%0A` +
+        `GramVoice Assist New Order%0A` +
         `Order ID: ${latest.id}%0A` +
-        `Customer: ${latest.customer}%0A` +
+        `Customer: ${latest.customer} ${latest.phone ? '(' + latest.phone + ')' : ''}%0A` +
         `Time: ${latest.timestamp}%0A` +
         `Distance: ${latest.distanceLabel} (Delivery: Rs. ${latest.deliveryFee})%0A` +
         `Items: ${latest.itemsSummary}%0A` +
         `Total Bill: Rs. ${latest.total}%0A` +
         `Status: ${latest.status}`;
-      window.open(`https://wa.me/?text=${msg}`, '_blank');
+      window.open(`${baseWa}?text=${msg}`, '_blank');
     });
 
     exportOrdersBtn.addEventListener('click', () => {
       const orders = loadOrders();
-      if (orders.length === 0) {
-        alert('No orders to copy yet.');
-        return;
-      }
+      if (orders.length === 0) return;
       const report = orders
         .map(
           (o) =>
-            `${o.id} | ${o.timestamp} | ${o.customer} | ${o.distanceLabel} (Fee Rs.${o.deliveryFee}) | ${o.itemsSummary} | Total: Rs. ${o.total} | ${o.status}`
+            `${o.id} | ${o.timestamp} | ${o.customer} | ${o.phone || '-'} | ${o.distanceLabel} (Fee Rs.${o.deliveryFee}) | ${o.itemsSummary} | Total: Rs. ${o.total} | ${o.status}`
         )
         .join('\n');
       navigator.clipboard?.writeText(report);
-      alert('Order Proof Report copied to clipboard!');
     });
 
     clearOrdersBtn.addEventListener('click', () => {
@@ -870,6 +1075,7 @@
       renderOrderHistory();
     });
 
+    loadSettings();
     renderOrderHistory();
   </script>
 </body>
