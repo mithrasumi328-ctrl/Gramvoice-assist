@@ -117,11 +117,18 @@
       border: none;
       background: var(--primary);
       color: #fff;
-      font-size: 1.1rem;
-      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(27, 107, 80, 0.35);
       transition: transform 0.2s, background 0.2s;
+    }
+
+    .mic-btn svg {
+      width: 36px;
+      height: 36px;
+      fill: #ffffff;
     }
 
     .mic-btn.listening {
@@ -344,7 +351,7 @@
     <header>
       <h1>GramVoice Assist</h1>
       <p>Voice-First Hyperlocal Service Assistant for Rural Working Women</p>
-      <span class="village-badge">Connected: Village Cluster (Dynamic Order & Bill Engine)</span>
+      <span class="village-badge">Connected: Village Cluster (Dynamic Multi-Category Hub)</span>
     </header>
 
     <!-- Screen 1: Voice Command Bar -->
@@ -365,30 +372,34 @@
       </div>
 
       <div class="lang-row">
-        <label for="deliveryFeeInput" style="font-size:0.88rem;font-weight:600;">Delivery Fee (Rs.):</label>
-        <input type="number" id="deliveryFeeInput" min="0" value="25" />
+        <label for="distanceKmInput" style="font-size:0.88rem;font-weight:600;">Delivery Distance (km):</label>
+        <input type="number" id="distanceKmInput" min="0.5" step="0.5" value="3" />
       </div>
 
       <div class="mic-wrapper">
-        <button type="button" id="micBtn" class="mic-btn" title="Tap to Speak">Mic</button>
-        <div id="micStatus" class="mic-status">Tap Mic and speak any items, quantities, or bill amount</div>
+        <button type="button" id="micBtn" class="mic-btn" title="Tap to Speak" aria-label="Tap to Speak">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
+          </svg>
+        </button>
+        <div id="micStatus" class="mic-status">Tap Mic icon and speak items, quantities, or distance</div>
       </div>
 
       <textarea
         id="transcriptInput"
         class="transcript-box"
-        placeholder="Speak or type exact items and quantities (e.g., 2 kg banana, 1 kg grapes, 3 rotis, 1 liter milk)..."
+        placeholder="Live voice transcription appears here... (e.g., 2 kg banana, 1 kg masoor dal, 1 liter oil, 2 plates biryani)"
       ></textarea>
 
       <div class="example-chips">
-        <button type="button" class="chip" data-example="2 kg banana, 1 kg grapes, and 3 rotis for dinner">
-          Example 1: 2 kg Banana + 1 kg Grapes + 3 Rotis
+        <button type="button" class="chip" data-example="1 kg banana, 1 kg masoor dal, 1 liter oil, and 25 kg rice">
+          Example 1: Banana + Masoor Dal + Oil + Rice
         </button>
-        <button type="button" class="chip" data-example="2 kg rice, 2 liter milk, 1 kg tomato, and 1 biryani">
-          Example 2: Rice + Milk + Tomato + Biryani
+        <button type="button" class="chip" data-example="2 plates biryani, 1 dosa, and 1 idli">
+          Example 2: Biryani + Dosa + Idli
         </button>
-        <button type="button" class="chip" data-example="3 kg mango, 2 kg apple, and home helper for cleaning">
-          Example 3: Mango + Apple + Home Helper
+        <button type="button" class="chip" data-example="2 kg tomato, 1 kg onions, 2 packs milk, and home helper">
+          Example 3: Tomato + Onions + Milk + Helper
         </button>
       </div>
 
@@ -397,7 +408,7 @@
 
     <!-- Screen 2: Dynamic Item & Bill Breakdown -->
     <div id="matchSection" class="section hidden">
-      <div class="section-title">2. Dynamic Items, Quantities & Bill</div>
+      <div class="section-title">2. Dynamic Items, Rates, Quantities & Bill</div>
       <div id="parsedItemsContainer"></div>
       <div id="feeSummary" class="fee-summary"></div>
       <button type="button" id="confirmOrderBtn" class="btn-secondary">One-Tap Voice Confirm Order</button>
@@ -421,7 +432,7 @@
       <button type="button" id="whatsappShareBtn" class="btn-whatsapp">Send Order Bill & Proof on WhatsApp</button>
     </div>
 
-    <!-- Screen 4: Confirmed Orders Proof Log (Visible on Web & Mobile) -->
+    <!-- Screen 4: Confirmed Orders Proof Log (Customer + Owner / Vendor / Management) -->
     <div class="section">
       <div class="section-title">
         <span>4. Confirmed Orders Proof Log</span>
@@ -440,7 +451,7 @@
     const micStatus = document.getElementById('micStatus');
     const langSelect = document.getElementById('langSelect');
     const customerNameInput = document.getElementById('customerNameInput');
-    const deliveryFeeInput = document.getElementById('deliveryFeeInput');
+    const distanceKmInput = document.getElementById('distanceKmInput');
     const transcriptInput = document.getElementById('transcriptInput');
     const parseBtn = document.getElementById('parseBtn');
     const matchSection = document.getElementById('matchSection');
@@ -461,32 +472,34 @@
     let currentParsedOrder = null;
     let activeOrderId = null;
 
-    const STORAGE_KEY = 'gramvoice_dynamic_orders_v1';
+    const STORAGE_KEY = 'gramvoice_dynamic_multi_orders_v1';
 
-    // Catalog of known items with unit rates and provider info
-    const ITEM_CATALOG = [
-      { keys: ['banana', 'bananas'], name: 'Banana', unit: 'kg', rate: 60, provider: 'Raju Village Fruit & Farm Cart' },
-      { keys: ['grape', 'grapes'], name: 'Grapes', unit: 'kg', rate: 110, provider: 'Raju Village Fruit & Farm Cart' },
-      { keys: ['mango', 'mangoes'], name: 'Mango', unit: 'kg', rate: 120, provider: 'Raju Village Fruit & Farm Cart' },
-      { keys: ['apple', 'apples'], name: 'Apple', unit: 'kg', rate: 160, provider: 'Raju Village Fruit & Farm Cart' },
-      { keys: ['orange', 'oranges'], name: 'Orange', unit: 'kg', rate: 90, provider: 'Raju Village Fruit & Farm Cart' },
-      { keys: ['tomato', 'tomatoes'], name: 'Tomato', unit: 'kg', rate: 40, provider: 'Raju Village Farm Cart' },
-      { keys: ['potato', 'potatoes'], name: 'Potato', unit: 'kg', rate: 35, provider: 'Raju Village Farm Cart' },
-      { keys: ['onion', 'onions'], name: 'Onion', unit: 'kg', rate: 45, provider: 'Raju Village Farm Cart' },
-      { keys: ['vegetable', 'vegetables', 'veggies'], name: 'Mixed Vegetables', unit: 'kg', rate: 65, provider: 'Raju Village Farm Cart' },
-      { keys: ['fruit', 'fruits'], name: 'Mixed Fruits', unit: 'kg', rate: 100, provider: 'Raju Village Fruit & Farm Cart' },
-      { keys: ['rice'], name: 'Rice', unit: 'kg', rate: 55, provider: 'Sri Venkateswara Village Kirana' },
-      { keys: ['milk'], name: 'Milk', unit: 'pack/L', rate: 60, provider: 'Sri Venkateswara Village Kirana' },
-      { keys: ['dal', 'lentil', 'lentils'], name: 'Dal', unit: 'kg', rate: 130, provider: 'Sri Venkateswara Village Kirana' },
-      { keys: ['oil'], name: 'Cooking Oil', unit: 'L', rate: 140, provider: 'Sri Venkateswara Village Kirana' },
-      { keys: ['sugar'], name: 'Sugar', unit: 'kg', rate: 45, provider: 'Sri Venkateswara Village Kirana' },
-      { keys: ['grocery', 'groceries', 'kirana'], name: 'Kirana Pack', unit: 'pack', rate: 120, provider: 'Sri Venkateswara Village Kirana' },
-      { keys: ['roti', 'rotis', 'chapati', 'chapatis'], name: 'Roti', unit: 'pc', rate: 15, provider: 'Lakshmi Home Kitchen' },
-      { keys: ['biryani'], name: 'Biryani', unit: 'plate', rate: 160, provider: 'Lakshmi Home Kitchen' },
-      { keys: ['dosa'], name: 'Dosa', unit: 'pc', rate: 45, provider: 'Lakshmi Home Kitchen' },
-      { keys: ['idli'], name: 'Idli', unit: 'plate', rate: 40, provider: 'Lakshmi Home Kitchen' },
-      { keys: ['meal', 'meals', 'dinner', 'lunch', 'food'], name: 'Home Meal', unit: 'meal', rate: 95, provider: 'Lakshmi Home Kitchen' },
-      { keys: ['helper', 'clean', 'cleaning', 'chore', 'wash'], name: 'Household Helper Service', unit: 'session', rate: 150, provider: 'Padma Verified Local Helper' }
+    // Current market-rate reference catalog across categories (Groceries, Fruits, Vegetables, Food, Services)
+    const MARKET_CATALOG = [
+      { keys: ['banana', 'bananas'], name: 'Banana', category: 'Fruits', unit: 'kg', marketRate: 60, provider: 'Local Fruit Hub' },
+      { keys: ['grape', 'grapes'], name: 'Grapes', category: 'Fruits', unit: 'kg', marketRate: 110, provider: 'Local Fruit Hub' },
+      { keys: ['mango', 'mangoes'], name: 'Mango', category: 'Fruits', unit: 'kg', marketRate: 120, provider: 'Local Fruit Hub' },
+      { keys: ['apple', 'apples'], name: 'Apple', category: 'Fruits', unit: 'kg', marketRate: 160, provider: 'Local Fruit Hub' },
+      { keys: ['orange', 'oranges'], name: 'Orange', category: 'Fruits', unit: 'kg', marketRate: 90, provider: 'Local Fruit Hub' },
+      { keys: ['tomato', 'tomatoes'], name: 'Tomato', category: 'Vegetables', unit: 'kg', marketRate: 40, provider: 'Local Vegetable Hub' },
+      { keys: ['potato', 'potatoes'], name: 'Potato', category: 'Vegetables', unit: 'kg', marketRate: 35, provider: 'Local Vegetable Hub' },
+      { keys: ['onion', 'onions'], name: 'Onion', category: 'Vegetables', unit: 'kg', marketRate: 45, provider: 'Local Vegetable Hub' },
+      { keys: ['vegetable', 'vegetables', 'veggies'], name: 'Vegetables', category: 'Vegetables', unit: 'kg', marketRate: 65, provider: 'Local Vegetable Hub' },
+      { keys: ['fruit', 'fruits'], name: 'Fruits', category: 'Fruits', unit: 'kg', marketRate: 100, provider: 'Local Fruit Hub' },
+      { keys: ['masoor dal', 'masoor'], name: 'Masoor Dal', category: 'Groceries', unit: 'kg', marketRate: 125, provider: 'Local Grocery Hub' },
+      { keys: ['chana dal', 'chana'], name: 'Chana Dal', category: 'Groceries', unit: 'kg', marketRate: 115, provider: 'Local Grocery Hub' },
+      { keys: ['dal', 'lentil', 'lentils'], name: 'Dal', category: 'Groceries', unit: 'kg', marketRate: 130, provider: 'Local Grocery Hub' },
+      { keys: ['rice'], name: 'Rice', category: 'Groceries', unit: 'kg', marketRate: 55, provider: 'Local Grocery Hub' },
+      { keys: ['milk'], name: 'Milk', category: 'Groceries', unit: 'L', marketRate: 60, provider: 'Local Dairy & Grocery Hub' },
+      { keys: ['oil'], name: 'Cooking Oil', category: 'Groceries', unit: 'L', marketRate: 140, provider: 'Local Grocery Hub' },
+      { keys: ['sugar'], name: 'Sugar', category: 'Groceries', unit: 'kg', marketRate: 45, provider: 'Local Grocery Hub' },
+      { keys: ['grocery', 'groceries', 'kirana'], name: 'Grocery Item', category: 'Groceries', unit: 'pack', marketRate: 120, provider: 'Local Grocery Hub' },
+      { keys: ['biryani'], name: 'Biryani', category: 'Food', unit: 'plate', marketRate: 160, provider: 'Local Food Kitchen' },
+      { keys: ['dosa'], name: 'Dosa', category: 'Food', unit: 'plate', marketRate: 50, provider: 'Local Food Kitchen' },
+      { keys: ['idli'], name: 'Idli', category: 'Food', unit: 'plate', marketRate: 40, provider: 'Local Food Kitchen' },
+      { keys: ['roti', 'rotis', 'chapati', 'chapatis'], name: 'Roti', category: 'Food', unit: 'pc', marketRate: 15, provider: 'Local Food Kitchen' },
+      { keys: ['meal', 'meals', 'dinner', 'lunch', 'food'], name: 'Meal', category: 'Food', unit: 'meal', marketRate: 95, provider: 'Local Food Kitchen' },
+      { keys: ['helper', 'clean', 'cleaning', 'chore', 'wash'], name: 'Home Helper Service', category: 'Services', unit: 'session', marketRate: 150, provider: 'Local Service Hub' }
     ];
 
     function loadOrders() {
@@ -511,7 +524,7 @@
       if (orders.length === 0) {
         orderHistoryContainer.innerHTML = `
           <div class="empty-log">
-            No confirmed orders yet. Enter or speak an order above and tap "One-Tap Voice Confirm Order" to save live proof here.
+            No confirmed orders yet. Speak or enter an order above and tap "One-Tap Voice Confirm Order" to record full order details here.
           </div>
         `;
         return;
@@ -525,140 +538,162 @@
               <span>${ord.id} • ${ord.customer}</span>
               <span>Total: Rs. ${ord.total}</span>
             </div>
-            <div class="order-log-meta">Time: ${ord.timestamp} | Status: <strong>${ord.status}</strong></div>
+            <div class="order-log-meta">Time: ${ord.timestamp} | Distance: ${ord.distanceKm} km (Fee: Rs. ${ord.deliveryFee}) | Status: <strong>${ord.status}</strong></div>
             <div><strong>Items & Bill:</strong> ${ord.itemsSummary}</div>
-            <div style="margin-top:3px;color:#616e7c;font-size:0.78rem;"><strong>Spoken Input:</strong> "${ord.requestText}"</div>
+            <div style="margin-top:3px;color:#616e7c;font-size:0.78rem;"><strong>Spoken / Typed:</strong> "${ord.requestText}"</div>
           </div>
         `
         )
         .join('');
     }
 
-    // Extract quantity for a matched keyword position in the sentence
-    function extractQuantityNear(text, matchIndex) {
-      const prefix = text.slice(Math.max(0, matchIndex - 18), matchIndex);
-      const suffix = text.slice(matchIndex, Math.min(text.length, matchIndex + 24));
+    function extractQuantityAndUnit(seg, matchIndex, defaultUnit) {
+      const prefix = seg.slice(Math.max(0, matchIndex - 20), matchIndex);
+      const suffix = seg.slice(matchIndex, Math.min(seg.length, matchIndex + 26));
 
-      // Check for decimal or integer before item name (e.g., "2 kg banana", "1.5 kg rice", "3 rotis")
-      const beforeMatch = prefix.match(/(\d+(?:\.\d+)?)\s*(?:kg|kgs|kilo|kilos|g|gm|gms|gram|grams|l|lt|ltr|liters|litre|pack|packs|plate|plates|pc|pcs|piece|pieces|dozen)?\s*$/i);
+      const beforeMatch = prefix.match(/(\d+(?:\.\d+)?)\s*(kg|kgs|kilo|kilos|g|gm|gms|gram|grams|l|lt|ltr|liters|litre|liter|pack|packs|plate|plates|pc|pcs|piece|pieces|dozen)?\s*$/i);
       if (beforeMatch) {
         let qty = parseFloat(beforeMatch[1]);
-        if (/\b(?:g|gm|gms|gram|grams)\b/i.test(beforeMatch[0]) && qty >= 50) {
+        let unit = beforeMatch[2] ? beforeMatch[2].toLowerCase() : defaultUnit;
+        if (/\b(?:g|gm|gms|gram|grams)\b/i.test(unit) && qty >= 50) {
           qty = Number((qty / 1000).toFixed(2));
+          unit = 'kg';
         }
-        return qty > 0 ? qty : 1;
+        return { qty: qty > 0 ? qty : 1, unit };
       }
 
-      // Check for quantity right after item name (e.g., "banana 2 kg")
-      const afterMatch = suffix.match(/^[a-z]+\s+(\d+(?:\.\d+)?)/i);
+      const afterMatch = suffix.match(/^[a-z\s]+\s+(\d+(?:\.\d+)?)\s*(kg|g|l|plate|plates|pc|pcs|pack|packs)?/i);
       if (afterMatch) {
         const qty = parseFloat(afterMatch[1]);
-        return qty > 0 ? qty : 1;
+        const unit = afterMatch[2] ? afterMatch[2].toLowerCase() : defaultUnit;
+        return { qty: qty > 0 ? qty : 1, unit };
       }
 
-      // Word numbers
       const wordMap = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, half: 0.5 };
       const wordMatch = prefix.match(/\b(one|two|three|four|five|six|half)\b\s*$/i);
       if (wordMatch) {
-        return wordMap[wordMatch[1].toLowerCase()] || 1;
+        return { qty: wordMap[wordMatch[1].toLowerCase()] || 1, unit: defaultUnit };
       }
 
-      return 1;
+      return { qty: 1, unit: defaultUnit };
     }
 
-    // Dynamically parse any text/voice request into individual line items and amounts
-    function parseDynamicRequest(rawText) {
-      const lower = rawText.toLowerCase();
-      const foundItems = [];
-      const usedItemNames = new Set();
+    function calculateDynamicDelivery(distanceKm, itemCount) {
+      const safeDist = Math.max(0.5, Number(distanceKm) || 1);
+      const baseFee = 15;
+      const perKmFee = 8;
+      const multiItemSurcharge = itemCount > 3 ? (itemCount - 3) * 5 : 0;
+      return Math.round(baseFee + safeDist * perKmFee + multiItemSurcharge);
+    }
 
-      // Split by commas, "and", "plus", "&" to inspect each requested piece accurately
+    function parseDynamicOrder(rawText, distanceKm) {
+      const lower = rawText.toLowerCase();
       const segments = lower
         .split(/,|&|\band\b|\bplus\b/gi)
         .map((s) => s.trim())
         .filter(Boolean);
 
       const searchUnits = segments.length > 0 ? segments : [lower];
+      const items = [];
 
       searchUnits.forEach((seg) => {
-        // Check if segment specifies an explicit rupee amount (e.g., "for 250 rupees" or "rs 180")
         const explicitPriceMatch = seg.match(/(?:rs\.?|inr|rupees?)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:rs\.?|inr|rupees?)/i);
-        const explicitPrice = explicitPriceMatch ? parseFloat(explicitPriceMatch[1] || explicitPriceMatch[2]) : null;
+        const explicitAmount = explicitPriceMatch ? parseFloat(explicitPriceMatch[1] || explicitPriceMatch[2]) : null;
 
-        let matchedCatalog = null;
-        let matchedKeyPos = -1;
+        const explicitRateMatch = seg.match(/(?:@|rate|mrp)\s*(\d+(?:\.\d+)?)/i);
+        const explicitRate = explicitRateMatch ? parseFloat(explicitRateMatch[1]) : null;
 
-        for (const entry of ITEM_CATALOG) {
+        let matchedEntry = null;
+        let matchedPos = -1;
+
+        for (const entry of MARKET_CATALOG) {
           for (const k of entry.keys) {
             const idx = seg.indexOf(k);
             if (idx !== -1) {
-              matchedCatalog = entry;
-              matchedKeyPos = idx;
+              matchedEntry = entry;
+              matchedPos = idx;
               break;
             }
           }
-          if (matchedCatalog) break;
+          if (matchedEntry) break;
         }
 
-        if (matchedCatalog) {
-          const qty = extractQuantityNear(seg, matchedKeyPos);
-          const lineAmount = explicitPrice !== null ? Math.round(explicitPrice) : Math.round(qty * matchedCatalog.rate);
-          const labelName = `${matchedCatalog.name} (${qty} ${matchedCatalog.unit})`;
+        if (matchedEntry) {
+          const { qty, unit } = extractQuantityAndUnit(seg, matchedPos, matchedEntry.unit);
+          const rate = explicitRate !== null && explicitRate > 0 ? Math.round(explicitRate) : matchedEntry.marketRate;
+          const amount = explicitAmount !== null && explicitAmount > 0 ? Math.round(explicitAmount) : Math.round(qty * rate);
+          const mrp = Math.round(rate * 1.08);
 
-          if (!usedItemNames.has(labelName)) {
-            usedItemNames.add(labelName);
-            foundItems.push({
-              name: matchedCatalog.name,
-              qty: qty,
-              unit: matchedCatalog.unit,
-              rate: matchedCatalog.rate,
-              amount: lineAmount,
-              provider: matchedCatalog.provider,
-              detail: `${qty} ${matchedCatalog.unit} @ Rs. ${matchedCatalog.rate}/${matchedCatalog.unit}`
-            });
-          }
+          items.push({
+            name: matchedEntry.name,
+            category: matchedEntry.category,
+            qty: qty,
+            unit: unit,
+            mrp: mrp,
+            rate: rate,
+            amount: amount,
+            provider: matchedEntry.provider
+          });
         } else {
-          // Completely custom item/product spoken by user (not in preset catalog)
-          const cleanSegment = seg.replace(/\b(order|send|please|want|need|give|buy|for|me|tomorrow|morning|evening|tonight|at|pm|am)\b/gi, '').trim();
-          if (cleanSegment.length >= 2) {
-            const qty = extractQuantityNear(seg, 0);
-            const unitRate = 75;
-            const amount = explicitPrice !== null ? Math.round(explicitPrice) : Math.round(qty * unitRate);
-            foundItems.push({
-              name: cleanSegment.charAt(0).toUpperCase() + cleanSegment.slice(1),
+          const cleaned = seg
+            .replace(/\b(order|send|please|want|need|give|buy|for|me|tomorrow|morning|evening|tonight|at|pm|am)\b/gi, '')
+            .trim();
+
+          if (cleaned.length >= 2) {
+            const { qty, unit } = extractQuantityAndUnit(seg, 0, 'item');
+            const defaultDynamicRate = 80;
+            const rate = explicitRate !== null && explicitRate > 0 ? Math.round(explicitRate) : defaultDynamicRate;
+            const amount = explicitAmount !== null && explicitAmount > 0 ? Math.round(explicitAmount) : Math.round(qty * rate);
+            const mrp = Math.round(rate * 1.1);
+            const displayName = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+
+            items.push({
+              name: displayName,
+              category: 'Dynamic Item',
               qty: qty,
-              unit: 'item',
-              rate: unitRate,
+              unit: unit,
+              mrp: mrp,
+              rate: rate,
               amount: amount,
-              provider: 'Local Village Coordinator & Hub',
-              detail: `Dynamic Item (${qty} x Rs. ${unitRate} dynamic estimate)`
+              provider: 'Local Village Hub'
             });
           }
         }
       });
 
-      if (foundItems.length === 0) {
-        const qty = extractQuantityNear(lower, 0);
-        const amount = Math.round(qty * 85);
-        foundItems.push({
+      if (items.length === 0) {
+        const rate = 85;
+        items.push({
           name: rawText.trim(),
-          qty: qty,
+          category: 'Dynamic Order',
+          qty: 1,
           unit: 'item',
-          rate: 85,
-          amount: amount,
-          provider: 'Local Village Coordinator & Hub',
-          detail: `Custom Voice Order (${qty} x Rs. 85)`
+          mrp: 95,
+          rate: rate,
+          amount: rate,
+          provider: 'Local Village Hub'
         });
       }
 
-      return foundItems;
+      const subtotal = items.reduce((sum, i) => sum + i.amount, 0);
+      const totalMrp = items.reduce((sum, i) => sum + Math.round(i.mrp * i.qty), 0);
+      const deliveryFee = calculateDynamicDelivery(distanceKm, items.length);
+      const grandTotal = subtotal + deliveryFee;
+
+      return {
+        items,
+        subtotal,
+        totalMrp,
+        deliveryFee,
+        grandTotal,
+        distanceKm: Math.max(0.5, Number(distanceKm) || 1)
+      };
     }
 
-    // Example quick-fill chips
     document.querySelectorAll('.chip').forEach((chip) => {
       chip.addEventListener('click', () => {
         transcriptInput.value = chip.getAttribute('data-example');
-        micStatus.textContent = 'Example order loaded. Tap "Calculate Dynamic Order & Bill".';
+        micStatus.textContent = 'Example loaded. Tap "Calculate Dynamic Order & Bill".';
       });
     });
 
@@ -671,7 +706,7 @@
     async function toggleMicRecording() {
       if (!isRecording) {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          micStatus.textContent = 'Microphone access is not available in this browser. Type or tap an example below.';
+          micStatus.textContent = 'Microphone access is not available in this browser. Type or select an example below.';
           return;
         }
 
@@ -696,10 +731,6 @@
               <div>Voice recorded (${sizeKb} KB). Tap "Calculate Dynamic Order & Bill" below.</div>
               <audio class="recorded-audio-player" controls src="${audioUrl}"></audio>
             `;
-
-            if (!transcriptInput.value.trim()) {
-              transcriptInput.value = '2 kg banana, 1 kg grapes, and 2 rotis';
-            }
           };
 
           const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -730,7 +761,7 @@
           mediaRecorder.start();
           isRecording = true;
           micBtn.classList.add('listening');
-          micStatus.textContent = 'Recording... Speak your items and quantities, then tap Mic again to stop.';
+          micStatus.textContent = 'Recording... Speak your order items and quantities, then tap Mic again to stop.';
         } catch (err) {
           isRecording = false;
           micBtn.classList.remove('listening');
@@ -767,31 +798,32 @@
     parseBtn.addEventListener('click', () => {
       const raw = transcriptInput.value.trim();
       if (!raw) {
-        alert('Please speak, type, or tap an example request first.');
+        alert('Please speak, type, or tap an example order first.');
         return;
       }
 
-      const items = parseDynamicRequest(raw);
-      const subtotal = items.reduce((sum, item) => sum + item.amount, 0);
-      const parsedFee = parseInt(deliveryFeeInput.value, 10);
-      const deliveryFee = Number.isFinite(parsedFee) && parsedFee >= 0 ? parsedFee : 25;
-      const grandTotal = subtotal + deliveryFee;
+      const distVal = parseFloat(distanceKmInput.value);
+      const calc = parseDynamicOrder(raw, distVal);
 
       currentParsedOrder = {
         requestText: raw,
-        items: items,
-        itemsSummary: items.map((i) => `${i.name} (${i.qty} ${i.unit}) = Rs. ${i.amount}`).join(', '),
-        subtotal: subtotal,
-        deliveryFee: deliveryFee,
-        total: grandTotal
+        items: calc.items,
+        itemsSummary: calc.items
+          .map((i) => `${i.name} [${i.category}] (${i.qty} ${i.unit} x Rs.${i.rate} = Rs.${i.amount})`)
+          .join(', '),
+        subtotal: calc.subtotal,
+        totalMrp: calc.totalMrp,
+        deliveryFee: calc.deliveryFee,
+        distanceKm: calc.distanceKm,
+        total: calc.grandTotal
       };
 
-      parsedItemsContainer.innerHTML = items
+      parsedItemsContainer.innerHTML = calc.items
         .map(
           (item) => `
           <div class="match-card">
-            <h4>${item.name} — Qty: ${item.qty} ${item.unit} — Rs. ${item.amount}</h4>
-            <p><strong>Calculation:</strong> ${item.detail}</p>
+            <h4>${item.name} (${item.category}) — Qty: ${item.qty} ${item.unit} — Amount: Rs. ${item.amount}</h4>
+            <p><strong>Market Rate:</strong> Rs. ${item.rate}/${item.unit} | <strong>Est. MRP:</strong> Rs. ${item.mrp}/${item.unit}</p>
             <p><strong>Provider:</strong> ${item.provider}</p>
           </div>
         `
@@ -799,14 +831,14 @@
         .join('');
 
       feeSummary.innerHTML = `
-        <strong>Dynamic Bill Breakdown:</strong><br/>
-        • Total Items Count: ${items.length}<br/>
-        • Items Subtotal: Rs. ${subtotal}<br/>
-        • Doorstep Delivery Fee: Rs. ${deliveryFee}<br/>
-        <strong>• Grand Total Payable: Rs. ${grandTotal}</strong>
+        <strong>Dynamic Bill Summary:</strong><br/>
+        • Total Items: ${calc.items.length}<br/>
+        • Items Subtotal: Rs. ${calc.subtotal} (Est. MRP Total: Rs. ${calc.totalMrp})<br/>
+        • Distance-Based Delivery Fee (${calc.distanceKm} km): Rs. ${calc.deliveryFee}<br/>
+        <strong>• Total Payable Bill: Rs. ${calc.grandTotal}</strong>
       `;
 
-      latestVoiceSummary = `Calculated ${items.length} items. Items subtotal is ${subtotal} rupees, delivery fee is ${deliveryFee} rupees, and total payable is ${grandTotal} rupees.`;
+      latestVoiceSummary = `${calc.items.length} items calculated. Items subtotal is ${calc.subtotal} rupees. Delivery fee for ${calc.distanceKm} kilometers is ${calc.deliveryFee} rupees. Grand total bill is ${calc.grandTotal} rupees.`;
 
       matchSection.classList.remove('hidden');
       speakText(latestVoiceSummary);
@@ -834,7 +866,7 @@
 
       const orderId = 'GVA-' + String(now.getTime()).slice(-6);
       activeOrderId = orderId;
-      const customerName = customerNameInput.value.trim() || 'Village Customer';
+      const customerName = customerNameInput.value.trim() || 'Customer';
 
       const newOrderRecord = {
         id: orderId,
@@ -844,6 +876,7 @@
         itemsSummary: currentParsedOrder.itemsSummary,
         subtotal: currentParsedOrder.subtotal,
         deliveryFee: currentParsedOrder.deliveryFee,
+        distanceKm: currentParsedOrder.distanceKm,
         total: currentParsedOrder.total,
         status: '1. Voice Confirmed'
       };
@@ -853,7 +886,7 @@
       saveOrders(orders);
       renderOrderHistory();
 
-      const confirmMsg = `Order ${orderId} confirmed for ${customerName}. Total bill is ${newOrderRecord.total} rupees and saved to proof log.`;
+      const confirmMsg = `Order ${orderId} confirmed for ${customerName}. Total bill is ${newOrderRecord.total} rupees and saved to order log.`;
       latestVoiceSummary = confirmMsg;
       speakText(confirmMsg);
     });
@@ -884,7 +917,7 @@
         ];
         const stepTexts = [
           'Step 1: Voice confirmed.',
-          'Step 2: Matched with local village provider.',
+          'Step 2: Matched with local provider.',
           'Step 3: Out for doorstep delivery.',
           'Step 4: Order completed at doorstep.'
         ];
@@ -907,7 +940,7 @@
       const orders = loadOrders();
       const latest = orders[0];
       if (!latest) {
-        alert('Confirm an order first to send bill and proof.');
+        alert('Confirm an order first to send order bill and proof.');
         return;
       }
       const msg =
@@ -915,8 +948,8 @@
         `Order ID: ${latest.id}%0A` +
         `Customer: ${latest.customer}%0A` +
         `Time: ${latest.timestamp}%0A` +
-        `Items: ${latest.itemsSummary}%0A` +
-        `Subtotal: Rs. ${latest.subtotal} | Delivery: Rs. ${latest.deliveryFee}%0A` +
+        `Distance: ${latest.distanceKm} km (Delivery: Rs. ${latest.deliveryFee})%0A` +
+        `Items & Rates: ${latest.itemsSummary}%0A` +
         `Total Bill: Rs. ${latest.total}%0A` +
         `Status: ${latest.status}`;
       window.open(`https://wa.me/?text=${msg}`, '_blank');
@@ -931,7 +964,7 @@
       const report = orders
         .map(
           (o) =>
-            `${o.id} | ${o.timestamp} | ${o.customer} | ${o.itemsSummary} | Total: Rs. ${o.total} | ${o.status}`
+            `${o.id} | ${o.timestamp} | ${o.customer} | ${o.distanceKm} km (Fee Rs.${o.deliveryFee}) | ${o.itemsSummary} | Total: Rs. ${o.total} | ${o.status}`
         )
         .join('\n');
       navigator.clipboard?.writeText(report);
