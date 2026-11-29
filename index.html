@@ -431,12 +431,12 @@
       </div>
 
       <div class="lang-row">
-        <label for="customerNameInput">Customer Name:</label>
+        <label for="customerNameInput">Order Reference / Label:</label>
         <input type="text" id="customerNameInput" placeholder="" />
       </div>
 
       <div class="lang-row">
-        <label for="customerPhoneInput">Customer Phone / Address:</label>
+        <label for="customerPhoneInput">Contact / Location Note:</label>
         <input type="text" id="customerPhoneInput" placeholder="" />
       </div>
 
@@ -498,7 +498,7 @@
 
     <div class="section">
       <div class="section-title">
-        <span>4. Live Orders Dashboard (Customer & Management)</span>
+        <span>4. Live Orders Dashboard (Owner / Vendor / Management)</span>
         <span id="orderCountBadge" class="proof-badge">0 Orders</span>
       </div>
       <div id="syncStatusMsg" style="font-size:0.78rem;color:#1b6b50;margin-bottom:8px;"></div>
@@ -510,14 +510,14 @@
       </div>
 
       <details class="owner-config">
-        <summary>Owner / Management Receiver Settings (WhatsApp & Cloud Link)</summary>
+        <summary>Owner / Management Receiver Settings (WhatsApp & Sync URL)</summary>
         <div style="margin-top:8px;">
           <div class="lang-row">
             <label for="ownerWhatsappInput">Owner WhatsApp (with 91):</label>
             <input type="tel" id="ownerWhatsappInput" placeholder="" />
           </div>
           <div class="lang-row">
-            <label for="sheetWebhookInput">Cloud Receiver URL (Optional):</label>
+            <label for="sheetWebhookInput">Order Sync URL (Optional):</label>
             <input type="url" id="sheetWebhookInput" placeholder="" />
           </div>
           <button type="button" id="saveSettingsBtn" class="btn-outline" style="width:100%;">Save Receiver Settings</button>
@@ -526,7 +526,7 @@
     </div>
 
     <div class="terms-box">
-      <strong>Service Terms & Conditions:</strong> Unified multi-category doorstep service (Food, Groceries, Fruits & Vegetables, Home Services) currently operates within a <strong>15 km radius</strong>. Item prices follow dynamic daily market rates and delivery fees scale dynamically with distance up to 15 km.
+      <strong>Service Terms & Conditions:</strong> Unified multi-category doorstep service (Food & Meals, Groceries, Fruits & Vegetables, Home Services) currently operates within a <strong>15 km radius</strong>. Item prices follow dynamic daily market rates and delivery fees scale dynamically with distance up to 15 km.
     </div>
   </div>
 
@@ -566,8 +566,8 @@
     let recordedAudioBlob = null;
 
     const MAX_SERVICE_DISTANCE_KM = 15;
-    const STORAGE_KEY = 'gramvoice_unified_orders_v6';
-    const SETTINGS_KEY = 'gramvoice_receiver_settings_v2';
+    const STORAGE_KEY = 'gramvoice_unified_orders_v7';
+    const SETTINGS_KEY = 'gramvoice_receiver_settings_v3';
 
     function loadSettings() {
       try {
@@ -625,8 +625,8 @@
               <span>Total: Rs. ${ord.total}</span>
             </div>
             <div class="order-log-meta">Time: ${ord.timestamp} | Distance: ${ord.distanceLabel} (Delivery: Rs. ${ord.deliveryFee}) | Status: <strong>${ord.status}</strong></div>
-            <div><strong>Items & Bill:</strong> ${ord.itemsSummary}</div>
-            <div style="margin-top:3px;color:#616e7c;font-size:0.78rem;"><strong>Order Text:</strong> ${ord.requestText}</div>
+            <div><strong>Items, Qty, Rates & Bill:</strong> ${ord.itemsSummary}</div>
+            <div style="margin-top:3px;color:#616e7c;font-size:0.78rem;"><strong>Order Input:</strong> ${ord.requestText}</div>
           </div>
         `
         )
@@ -643,7 +643,7 @@
       if (/\b(helper|clean|cleaning|maid|wash|ironing|plumbing|electrician|service)\b/.test(itemNameLower)) {
         return 'Home Services';
       }
-      return 'Groceries & Kirana';
+      return 'Groceries';
     }
 
     function parseSegmentDynamically(rawSegment) {
@@ -784,7 +784,7 @@
           (item) => `
           <div class="match-card">
             <h4>${item.qty} ${item.unit} x ${item.name} (${item.category}) — Rs. ${item.amount}</h4>
-            <p>Market Rate: Rs. ${item.rate}/${item.unit} | MRP: Rs. ${item.mrp}/${item.unit}</p>
+            <p>Rate: Rs. ${item.rate}/${item.unit} | MRP: Rs. ${item.mrp}/${item.unit}</p>
           </div>
         `
         )
@@ -819,20 +819,20 @@
       speakText(latestVoiceSummary);
     });
 
-    async function pushOrderToCloud(orderRecord) {
+    async function pushOrderToEndpoint(orderRecord) {
       const webhookUrl = sheetWebhookInput.value.trim();
       if (!webhookUrl) return;
       try {
-        syncStatusMsg.textContent = 'Syncing order to Cloud Receiver...';
+        syncStatusMsg.textContent = 'Syncing order...';
         await fetch(webhookUrl, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(orderRecord)
         });
-        syncStatusMsg.textContent = `Order ${orderRecord.id} synced to Cloud Receiver.`;
+        syncStatusMsg.textContent = `Order ${orderRecord.id} synced.`;
       } catch (_) {
-        syncStatusMsg.textContent = 'Saved locally. Check Cloud URL for remote sync.';
+        syncStatusMsg.textContent = 'Saved locally. Check Sync URL.';
       }
     }
 
@@ -855,13 +855,13 @@
 
       const orderId = 'GVA-' + String(now.getTime()).slice(-6);
       activeOrderId = orderId;
-      const customerName = customerNameInput.value.trim() || 'Customer';
-      const customerPhone = customerPhoneInput.value.trim();
+      const orderRef = customerNameInput.value.trim() || 'Order';
+      const locationNote = customerPhoneInput.value.trim();
 
       const newOrderRecord = {
         id: orderId,
-        customer: customerName,
-        phone: customerPhone,
+        customer: orderRef,
+        phone: locationNote,
         timestamp,
         requestText: currentParsedOrder.requestText,
         itemsSummary: currentParsedOrder.itemsSummary,
@@ -876,9 +876,9 @@
       orders.unshift(newOrderRecord);
       saveOrders(orders);
       renderOrderHistory();
-      pushOrderToCloud(newOrderRecord);
+      pushOrderToEndpoint(newOrderRecord);
 
-      const confirmMsg = `Order ${orderId} confirmed for ${customerName}. Total bill ${newOrderRecord.total} rupees.`;
+      const confirmMsg = `Order ${orderId} confirmed. Total bill ${newOrderRecord.total} rupees.`;
       latestVoiceSummary = confirmMsg;
       speakText(confirmMsg);
     }
@@ -1047,12 +1047,12 @@
       const cleanOwnerPhone = ownerWhatsappInput.value.replace(/\D/g, '');
       const baseWa = cleanOwnerPhone ? `https://wa.me/${cleanOwnerPhone}` : `https://wa.me/`;
       const msg =
-        `GramVoice Assist New Order%0A` +
+        `GramVoice Assist Order%0A` +
         `Order ID: ${latest.id}%0A` +
-        `Customer: ${latest.customer} ${latest.phone ? '(' + latest.phone + ')' : ''}%0A` +
+        `Ref: ${latest.customer} ${latest.phone ? '(' + latest.phone + ')' : ''}%0A` +
         `Time: ${latest.timestamp}%0A` +
         `Distance: ${latest.distanceLabel} (Delivery: Rs. ${latest.deliveryFee})%0A` +
-        `Items: ${latest.itemsSummary}%0A` +
+        `Items & Rates: ${latest.itemsSummary}%0A` +
         `Total Bill: Rs. ${latest.total}%0A` +
         `Status: ${latest.status}`;
       window.open(`${baseWa}?text=${msg}`, '_blank');
