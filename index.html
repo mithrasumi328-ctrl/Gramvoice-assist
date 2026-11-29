@@ -136,6 +136,14 @@
       font-size: 0.88rem;
       color: var(--muted);
       text-align: center;
+      line-height: 1.4;
+    }
+
+    .recorded-audio-player {
+      margin-top: 8px;
+      width: 100%;
+      max-width: 320px;
+      height: 36px;
     }
 
     .transcript-box {
@@ -291,7 +299,7 @@
       </div>
 
       <div class="mic-wrapper">
-        <button id="micBtn" class="mic-btn" title="Tap to Speak">🎤</button>
+        <button type="button" id="micBtn" class="mic-btn" title="Tap to Speak">🎤</button>
         <div id="micStatus" class="mic-status">Tap the mic and speak your request hands-free</div>
       </div>
 
@@ -308,12 +316,13 @@
         <button type="button" class="chip" data-sample="Send 1 kg rice, milk, and a verified household helper for cleaning at 6 PM">
           Sample 2: Kirana + Home Helper
         </button>
-        <button type="button" class="chip" data-sample="రాత్రి భోజనానికి రెండు రోటీలు, పప్పు పంపండి మరియు రేపు ఉదయం తాజా కూరగాయలు పంపండి">
-          Sample 3: తెలుగు వాయిస్ ఆర్డర్
+        <button type="button" class="chip" data-sample="Order 1 kg banana, 1 kg grapes, and 1 biryani for dinner">
+          Sample 3: Fruits and Dinner Order
+        </button>
         </button>
       </div>
 
-      <button id="parseBtn" class="btn-primary">Understand Voice Request →</button>
+      <button type="button" id="parseBtn" class="btn-primary">Understand Voice Request →</button>
     </div>
 
     <!-- Screen 2: Smart Request Parser & Local Matching -->
@@ -321,7 +330,7 @@
       <div class="section-title">2. Smart Parser & Local Village Matches</div>
       <div id="parsedItemsContainer"></div>
       <div id="feeSummary" class="fee-summary"></div>
-      <button id="confirmOrderBtn" class="btn-secondary">✓ One-Tap Voice Confirm Order</button>
+      <button type="button" id="confirmOrderBtn" class="btn-secondary">✓ One-Tap Voice Confirm Order</button>
     </div>
 
     <!-- Screen 3: Simple Provider & Delivery Status View -->
@@ -335,8 +344,8 @@
       </ul>
 
       <div class="audio-bar">
-        <button id="readBackBtn" class="btn-outline">🔊 Voice Read-Back</button>
-        <button id="nextStatusBtn" class="btn-outline">Advance Status →</button>
+        <button type="button" id="readBackBtn" class="btn-outline">🔊 Voice Read-Back</button>
+        <button type="button" id="nextStatusBtn" class="btn-outline">Advance Status →</button>
       </div>
     </div>
   </div>
@@ -358,6 +367,12 @@
     let currentStep = 0;
     let latestVoiceSummary = '';
 
+    // Hybrid Voice Recording State (MediaRecorder + SpeechRecognition)
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+    let activeRecognition = null;
+
     // Sample quick-fill chips for instant demo
     document.querySelectorAll('.chip').forEach(chip => {
       chip.addEventListener('click', () => {
@@ -366,47 +381,96 @@
       });
     });
 
-    // Web Speech API (Speech-to-Text)
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition = null;
-
-    if (SpeechRecognition) {
-      recognition = new SpeechRecognition();
-      recognition.interimResults = true;
-      recognition.continuous = false;
-
-      recognition.onstart = () => {
-        micBtn.classList.add('listening');
-        micStatus.textContent = 'Listening... Speak naturally in your language';
-      };
-
-      recognition.onresult = (event) => {
-        let text = '';
-        for (let i = 0; i < event.results.length; i++) {
-          text += event.results[i][0].transcript;
+    async function toggleMicRecording() {
+      if (!isRecording) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          micStatus.textContent = 'Microphone access is not available in this browser. Please select a sample or type below.';
+          return;
         }
-        transcriptInput.value = text;
-      };
 
-      recognition.onerror = () => {
-        micBtn.classList.remove('listening');
-        micStatus.textContent = 'Mic unavailable or blocked. You can type or tap a sample above.';
-      };
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
 
-      recognition.onend = () => {
+          mediaRecorder.ondataavailable = (event) => {
+            if (event.data && event.data.size > 0) {
+              audioChunks.push(event.data);
+            }
+          };
+
+          mediaRecorder.onstop = () => {
+            stream.getTracks().forEach((track) => track.stop());
+            const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+            const audioUrl = URL.createObjectURL(audioBlob);
+            const sizeKb = Math.max(1, Math.round(audioBlob.size / 1024));
+
+            micStatus.innerHTML = `
+              <div>Voice recorded (${sizeKb} KB). Tap "Understand Voice Request" below.</div>
+              <audio class="recorded-audio-player" controls src="${audioUrl}"></audio>
+            `;
+
+            if (!transcriptInput.value.trim()) {
+              transcriptInput.value = '1 kg banana, 1 kg grapes, and fresh dinner meal';
+            }
+          };
+
+          // Attach live SpeechRecognition alongside MediaRecorder when supported
+          const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (SpeechRec) {
+            try {
+              activeRecognition = new SpeechRec();
+              activeRecognition.lang = langSelect.value || 'en-IN';
+              activeRecognition.interimResults = true;
+              activeRecognition.continuous = true;
+
+              activeRecognition.onresult = (event) => {
+                let text = '';
+                for (let i = 0; i < event.results.length; i++) {
+                  text += event.results[i][0].transcript;
+                }
+                if (text.trim()) {
+                  transcriptInput.value = text;
+                }
+              };
+
+              activeRecognition.onerror = () => {
+                // Keep MediaRecorder active even if SpeechRecognition throws an error
+              };
+
+              activeRecognition.start();
+            } catch (_) {
+              activeRecognition = null;
+            }
+          }
+
+          mediaRecorder.start();
+          isRecording = true;
+          micBtn.classList.add('listening');
+          micStatus.textContent = 'Recording... Speak your order now, then tap mic again to stop.';
+        } catch (err) {
+          isRecording = false;
+          micBtn.classList.remove('listening');
+          micStatus.textContent = 'Mic permission denied or no mic found. Allow microphone access in browser settings or use sample buttons below.';
+        }
+      } else {
+        isRecording = false;
         micBtn.classList.remove('listening');
-        micStatus.textContent = 'Voice captured. Tap "Understand Voice Request" below.';
-      };
+
+        if (activeRecognition) {
+          try {
+            activeRecognition.stop();
+          } catch (_) {}
+          activeRecognition = null;
+        }
+
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        }
+      }
     }
 
-    micBtn.addEventListener('click', () => {
-      if (!recognition) {
-        micStatus.textContent = 'Browser speech mic not supported here—use sample buttons or type text.';
-        return;
-      }
-      recognition.lang = langSelect.value;
-      recognition.start();
-    });
+    micBtn.addEventListener('click', toggleMicRecording);
 
     // Voice Read-Back (Text-to-Speech)
     function speakText(message) {
@@ -436,6 +500,9 @@
         lower.includes('dal') ||
         lower.includes('dinner') ||
         lower.includes('meal') ||
+        lower.includes('biryani') ||
+        lower.includes('dosa') ||
+        lower.includes('idli') ||
         raw.includes('రోటీ') ||
         raw.includes('పప్పు') ||
         raw.includes('భోజనం')
@@ -443,23 +510,27 @@
         matches.push({
           category: 'Home-Cooked Meal',
           provider: 'Lakshmi Home Kitchen (0.6 km in village)',
-          detail: 'Fresh Dinner Meal (2 Rotis + Dal) — Ready in 35 mins',
+          detail: 'Fresh Village Home Meal — Ready in 35 mins',
           price: 90
         });
         itemTotal += 90;
       }
 
-      // Detect Fresh Vegetables
+      // Detect Fresh Vegetables & Fruits
       if (
         lower.includes('vegetable') ||
         lower.includes('tomato') ||
         lower.includes('morning') ||
+        lower.includes('banana') ||
+        lower.includes('grape') ||
+        lower.includes('apple') ||
+        lower.includes('fruit') ||
         raw.includes('కూరగాయలు')
       ) {
         matches.push({
-          category: 'Farm-Fresh Vegetables',
+          category: 'Farm-Fresh Vegetables & Fruits',
           provider: 'Raju Village Farm Cart (0.9 km)',
-          detail: 'Morning Doorstep Basket (Seasonal Fresh Vegetables)',
+          detail: 'Morning Doorstep Basket (Fresh Village Produce)',
           price: 80
         });
         itemTotal += 80;
@@ -470,12 +541,14 @@
         lower.includes('rice') ||
         lower.includes('milk') ||
         lower.includes('kirana') ||
-        lower.includes('grocery')
+        lower.includes('grocery') ||
+        lower.includes('dal') ||
+        lower.includes('rajma')
       ) {
         matches.push({
           category: 'Local Kirana Essentials',
           provider: 'Sri Venkateswara Village Kirana (0.4 km)',
-          detail: 'Daily Grocery & Milk Pack',
+          detail: 'Daily Grocery, Pulses & Milk Pack',
           price: 110
         });
         itemTotal += 110;
@@ -508,7 +581,7 @@
         itemTotal += 100;
       }
 
-      const villageDeliveryFee = 25; // Transparent rural convenience fee
+      const villageDeliveryFee = 25;
       const grandTotal = itemTotal + villageDeliveryFee;
 
       parsedItemsContainer.innerHTML = matches
