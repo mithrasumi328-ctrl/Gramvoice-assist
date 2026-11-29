@@ -34,7 +34,7 @@
 
     .app-container {
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       background: var(--card);
       border-radius: 20px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
@@ -81,17 +81,20 @@
       margin-bottom: 10px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .lang-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       gap: 10px;
     }
 
-    select {
+    select, input[type="text"], input[type="number"] {
       flex: 1;
       padding: 10px;
       border-radius: 10px;
@@ -114,7 +117,8 @@
       border: none;
       background: var(--primary);
       color: #fff;
-      font-size: 2rem;
+      font-size: 1.1rem;
+      font-weight: 700;
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(27, 107, 80, 0.35);
       transition: transform 0.2s, background 0.2s;
@@ -154,11 +158,11 @@
       border: 1px solid var(--border);
       background: #f9fbfa;
       font-size: 0.95rem;
-      min-height: 68px;
+      min-height: 74px;
       resize: vertical;
     }
 
-    .sample-chips {
+    .example-chips {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
@@ -205,6 +209,19 @@
       cursor: pointer;
     }
 
+    .btn-whatsapp {
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px;
+      border: none;
+      border-radius: 12px;
+      background: #128c7e;
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     .hidden {
       display: none;
     }
@@ -235,6 +252,7 @@
       padding: 12px;
       font-size: 0.88rem;
       margin-top: 8px;
+      line-height: 1.55;
     }
 
     .status-timeline {
@@ -276,6 +294,49 @@
       font-size: 0.85rem;
       cursor: pointer;
     }
+
+    .proof-badge {
+      background: #e6f4ea;
+      color: #137333;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .order-log-card {
+      background: #f9fbfa;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+    }
+
+    .order-log-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .order-log-meta {
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-bottom: 4px;
+    }
+
+    .empty-log {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 12px;
+      background: #f9fbfa;
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+    }
   </style>
 </head>
 <body>
@@ -283,7 +344,7 @@
     <header>
       <h1>GramVoice Assist</h1>
       <p>Voice-First Hyperlocal Service Assistant for Rural Working Women</p>
-      <span class="village-badge">📍 Connected: Village Cluster (No Town Travel Needed)</span>
+      <span class="village-badge">Connected: Village Cluster (Dynamic Order & Bill Engine)</span>
     </header>
 
     <!-- Screen 1: Voice Command Bar -->
@@ -293,47 +354,56 @@
         <label for="langSelect" style="font-size:0.88rem;font-weight:600;">Spoken Language:</label>
         <select id="langSelect">
           <option value="en-IN">English (India)</option>
-          <option value="te-IN">తెలుగు (Telugu)</option>
-          <option value="hi-IN">हिन्दी (Hindi)</option>
+          <option value="te-IN">Telugu (India)</option>
+          <option value="hi-IN">Hindi (India)</option>
         </select>
       </div>
 
+      <div class="lang-row">
+        <label for="customerNameInput" style="font-size:0.88rem;font-weight:600;">Customer Name:</label>
+        <input type="text" id="customerNameInput" placeholder="Enter customer name" />
+      </div>
+
+      <div class="lang-row">
+        <label for="deliveryFeeInput" style="font-size:0.88rem;font-weight:600;">Delivery Fee (Rs.):</label>
+        <input type="number" id="deliveryFeeInput" min="0" value="25" />
+      </div>
+
       <div class="mic-wrapper">
-        <button type="button" id="micBtn" class="mic-btn" title="Tap to Speak">🎤</button>
-        <div id="micStatus" class="mic-status">Tap the mic and speak your request hands-free</div>
+        <button type="button" id="micBtn" class="mic-btn" title="Tap to Speak">Mic</button>
+        <div id="micStatus" class="mic-status">Tap Mic and speak any items, quantities, or bill amount</div>
       </div>
 
       <textarea
         id="transcriptInput"
         class="transcript-box"
-        placeholder="Live voice transcription appears here... (or tap a sample voice request below)"
+        placeholder="Speak or type exact items and quantities (e.g., 2 kg banana, 1 kg grapes, 3 rotis, 1 liter milk)..."
       ></textarea>
 
-      <div class="sample-chips">
-        <button type="button" class="chip" data-sample="Order two rotis and dal for dinner and send fresh vegetables tomorrow morning">
-          Sample 1: Dinner + Morning Vegetables
+      <div class="example-chips">
+        <button type="button" class="chip" data-example="2 kg banana, 1 kg grapes, and 3 rotis for dinner">
+          Example 1: 2 kg Banana + 1 kg Grapes + 3 Rotis
         </button>
-        <button type="button" class="chip" data-sample="Send 1 kg rice, milk, and a verified household helper for cleaning at 6 PM">
-          Sample 2: Kirana + Home Helper
+        <button type="button" class="chip" data-example="2 kg rice, 2 liter milk, 1 kg tomato, and 1 biryani">
+          Example 2: Rice + Milk + Tomato + Biryani
         </button>
-        <button type="button" class="chip" data-sample="Order 1 kg banana, 1 kg grapes, and 1 biryani for dinner">
-          Sample 3: Fruits and Dinner Order
-        </button>
+        <button type="button" class="chip" data-example="3 kg mango, 2 kg apple, and home helper for cleaning">
+          Example 3: Mango + Apple + Home Helper
         </button>
       </div>
 
-      <button type="button" id="parseBtn" class="btn-primary">Understand Voice Request →</button>
+      <button type="button" id="parseBtn" class="btn-primary">Calculate Dynamic Order & Bill</button>
     </div>
 
-    <!-- Screen 2: Smart Request Parser & Local Matching -->
+    <!-- Screen 2: Dynamic Item & Bill Breakdown -->
     <div id="matchSection" class="section hidden">
-      <div class="section-title">2. Smart Parser & Local Village Matches</div>
+      <div class="section-title">2. Dynamic Items, Quantities & Bill</div>
       <div id="parsedItemsContainer"></div>
       <div id="feeSummary" class="fee-summary"></div>
-      <button type="button" id="confirmOrderBtn" class="btn-secondary">✓ One-Tap Voice Confirm Order</button>
+      <button type="button" id="confirmOrderBtn" class="btn-secondary">One-Tap Voice Confirm Order</button>
     </div>
 
-    <!-- Screen 3: Simple Provider & Delivery Status View -->
+    <!-- Screen 3: Live Provider & Delivery Status View -->
     <div id="statusSection" class="section hidden">
       <div class="section-title">3. Live Doorstep Delivery & Voice Updates</div>
       <ul class="status-timeline" id="statusTimeline">
@@ -344,8 +414,23 @@
       </ul>
 
       <div class="audio-bar">
-        <button type="button" id="readBackBtn" class="btn-outline">🔊 Voice Read-Back</button>
-        <button type="button" id="nextStatusBtn" class="btn-outline">Advance Status →</button>
+        <button type="button" id="readBackBtn" class="btn-outline">Voice Read-Back</button>
+        <button type="button" id="nextStatusBtn" class="btn-outline">Advance Status</button>
+      </div>
+
+      <button type="button" id="whatsappShareBtn" class="btn-whatsapp">Send Order Bill & Proof on WhatsApp</button>
+    </div>
+
+    <!-- Screen 4: Confirmed Orders Proof Log (Visible on Web & Mobile) -->
+    <div class="section">
+      <div class="section-title">
+        <span>4. Confirmed Orders Proof Log</span>
+        <span id="orderCountBadge" class="proof-badge">0 Orders</span>
+      </div>
+      <div id="orderHistoryContainer"></div>
+      <div class="audio-bar">
+        <button type="button" id="exportOrdersBtn" class="btn-outline">Copy Order Proof Report</button>
+        <button type="button" id="clearOrdersBtn" class="btn-outline">Clear Log</button>
       </div>
     </div>
   </div>
@@ -354,6 +439,8 @@
     const micBtn = document.getElementById('micBtn');
     const micStatus = document.getElementById('micStatus');
     const langSelect = document.getElementById('langSelect');
+    const customerNameInput = document.getElementById('customerNameInput');
+    const deliveryFeeInput = document.getElementById('deliveryFeeInput');
     const transcriptInput = document.getElementById('transcriptInput');
     const parseBtn = document.getElementById('parseBtn');
     const matchSection = document.getElementById('matchSection');
@@ -363,9 +450,217 @@
     const statusSection = document.getElementById('statusSection');
     const readBackBtn = document.getElementById('readBackBtn');
     const nextStatusBtn = document.getElementById('nextStatusBtn');
+    const whatsappShareBtn = document.getElementById('whatsappShareBtn');
+    const orderHistoryContainer = document.getElementById('orderHistoryContainer');
+    const orderCountBadge = document.getElementById('orderCountBadge');
+    const exportOrdersBtn = document.getElementById('exportOrdersBtn');
+    const clearOrdersBtn = document.getElementById('clearOrdersBtn');
 
     let currentStep = 0;
     let latestVoiceSummary = '';
+    let currentParsedOrder = null;
+    let activeOrderId = null;
+
+    const STORAGE_KEY = 'gramvoice_dynamic_orders_v1';
+
+    // Catalog of known items with unit rates and provider info
+    const ITEM_CATALOG = [
+      { keys: ['banana', 'bananas'], name: 'Banana', unit: 'kg', rate: 60, provider: 'Raju Village Fruit & Farm Cart' },
+      { keys: ['grape', 'grapes'], name: 'Grapes', unit: 'kg', rate: 110, provider: 'Raju Village Fruit & Farm Cart' },
+      { keys: ['mango', 'mangoes'], name: 'Mango', unit: 'kg', rate: 120, provider: 'Raju Village Fruit & Farm Cart' },
+      { keys: ['apple', 'apples'], name: 'Apple', unit: 'kg', rate: 160, provider: 'Raju Village Fruit & Farm Cart' },
+      { keys: ['orange', 'oranges'], name: 'Orange', unit: 'kg', rate: 90, provider: 'Raju Village Fruit & Farm Cart' },
+      { keys: ['tomato', 'tomatoes'], name: 'Tomato', unit: 'kg', rate: 40, provider: 'Raju Village Farm Cart' },
+      { keys: ['potato', 'potatoes'], name: 'Potato', unit: 'kg', rate: 35, provider: 'Raju Village Farm Cart' },
+      { keys: ['onion', 'onions'], name: 'Onion', unit: 'kg', rate: 45, provider: 'Raju Village Farm Cart' },
+      { keys: ['vegetable', 'vegetables', 'veggies'], name: 'Mixed Vegetables', unit: 'kg', rate: 65, provider: 'Raju Village Farm Cart' },
+      { keys: ['fruit', 'fruits'], name: 'Mixed Fruits', unit: 'kg', rate: 100, provider: 'Raju Village Fruit & Farm Cart' },
+      { keys: ['rice'], name: 'Rice', unit: 'kg', rate: 55, provider: 'Sri Venkateswara Village Kirana' },
+      { keys: ['milk'], name: 'Milk', unit: 'pack/L', rate: 60, provider: 'Sri Venkateswara Village Kirana' },
+      { keys: ['dal', 'lentil', 'lentils'], name: 'Dal', unit: 'kg', rate: 130, provider: 'Sri Venkateswara Village Kirana' },
+      { keys: ['oil'], name: 'Cooking Oil', unit: 'L', rate: 140, provider: 'Sri Venkateswara Village Kirana' },
+      { keys: ['sugar'], name: 'Sugar', unit: 'kg', rate: 45, provider: 'Sri Venkateswara Village Kirana' },
+      { keys: ['grocery', 'groceries', 'kirana'], name: 'Kirana Pack', unit: 'pack', rate: 120, provider: 'Sri Venkateswara Village Kirana' },
+      { keys: ['roti', 'rotis', 'chapati', 'chapatis'], name: 'Roti', unit: 'pc', rate: 15, provider: 'Lakshmi Home Kitchen' },
+      { keys: ['biryani'], name: 'Biryani', unit: 'plate', rate: 160, provider: 'Lakshmi Home Kitchen' },
+      { keys: ['dosa'], name: 'Dosa', unit: 'pc', rate: 45, provider: 'Lakshmi Home Kitchen' },
+      { keys: ['idli'], name: 'Idli', unit: 'plate', rate: 40, provider: 'Lakshmi Home Kitchen' },
+      { keys: ['meal', 'meals', 'dinner', 'lunch', 'food'], name: 'Home Meal', unit: 'meal', rate: 95, provider: 'Lakshmi Home Kitchen' },
+      { keys: ['helper', 'clean', 'cleaning', 'chore', 'wash'], name: 'Household Helper Service', unit: 'session', rate: 150, provider: 'Padma Verified Local Helper' }
+    ];
+
+    function loadOrders() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveOrders(orders) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+      } catch (_) {}
+    }
+
+    function renderOrderHistory() {
+      const orders = loadOrders();
+      orderCountBadge.textContent = `${orders.length} ${orders.length === 1 ? 'Order' : 'Orders'}`;
+
+      if (orders.length === 0) {
+        orderHistoryContainer.innerHTML = `
+          <div class="empty-log">
+            No confirmed orders yet. Enter or speak an order above and tap "One-Tap Voice Confirm Order" to save live proof here.
+          </div>
+        `;
+        return;
+      }
+
+      orderHistoryContainer.innerHTML = orders
+        .map(
+          (ord) => `
+          <div class="order-log-card">
+            <div class="order-log-header">
+              <span>${ord.id} • ${ord.customer}</span>
+              <span>Total: Rs. ${ord.total}</span>
+            </div>
+            <div class="order-log-meta">Time: ${ord.timestamp} | Status: <strong>${ord.status}</strong></div>
+            <div><strong>Items & Bill:</strong> ${ord.itemsSummary}</div>
+            <div style="margin-top:3px;color:#616e7c;font-size:0.78rem;"><strong>Spoken Input:</strong> "${ord.requestText}"</div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    // Extract quantity for a matched keyword position in the sentence
+    function extractQuantityNear(text, matchIndex) {
+      const prefix = text.slice(Math.max(0, matchIndex - 18), matchIndex);
+      const suffix = text.slice(matchIndex, Math.min(text.length, matchIndex + 24));
+
+      // Check for decimal or integer before item name (e.g., "2 kg banana", "1.5 kg rice", "3 rotis")
+      const beforeMatch = prefix.match(/(\d+(?:\.\d+)?)\s*(?:kg|kgs|kilo|kilos|g|gm|gms|gram|grams|l|lt|ltr|liters|litre|pack|packs|plate|plates|pc|pcs|piece|pieces|dozen)?\s*$/i);
+      if (beforeMatch) {
+        let qty = parseFloat(beforeMatch[1]);
+        if (/\b(?:g|gm|gms|gram|grams)\b/i.test(beforeMatch[0]) && qty >= 50) {
+          qty = Number((qty / 1000).toFixed(2));
+        }
+        return qty > 0 ? qty : 1;
+      }
+
+      // Check for quantity right after item name (e.g., "banana 2 kg")
+      const afterMatch = suffix.match(/^[a-z]+\s+(\d+(?:\.\d+)?)/i);
+      if (afterMatch) {
+        const qty = parseFloat(afterMatch[1]);
+        return qty > 0 ? qty : 1;
+      }
+
+      // Word numbers
+      const wordMap = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, half: 0.5 };
+      const wordMatch = prefix.match(/\b(one|two|three|four|five|six|half)\b\s*$/i);
+      if (wordMatch) {
+        return wordMap[wordMatch[1].toLowerCase()] || 1;
+      }
+
+      return 1;
+    }
+
+    // Dynamically parse any text/voice request into individual line items and amounts
+    function parseDynamicRequest(rawText) {
+      const lower = rawText.toLowerCase();
+      const foundItems = [];
+      const usedItemNames = new Set();
+
+      // Split by commas, "and", "plus", "&" to inspect each requested piece accurately
+      const segments = lower
+        .split(/,|&|\band\b|\bplus\b/gi)
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const searchUnits = segments.length > 0 ? segments : [lower];
+
+      searchUnits.forEach((seg) => {
+        // Check if segment specifies an explicit rupee amount (e.g., "for 250 rupees" or "rs 180")
+        const explicitPriceMatch = seg.match(/(?:rs\.?|inr|rupees?)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:rs\.?|inr|rupees?)/i);
+        const explicitPrice = explicitPriceMatch ? parseFloat(explicitPriceMatch[1] || explicitPriceMatch[2]) : null;
+
+        let matchedCatalog = null;
+        let matchedKeyPos = -1;
+
+        for (const entry of ITEM_CATALOG) {
+          for (const k of entry.keys) {
+            const idx = seg.indexOf(k);
+            if (idx !== -1) {
+              matchedCatalog = entry;
+              matchedKeyPos = idx;
+              break;
+            }
+          }
+          if (matchedCatalog) break;
+        }
+
+        if (matchedCatalog) {
+          const qty = extractQuantityNear(seg, matchedKeyPos);
+          const lineAmount = explicitPrice !== null ? Math.round(explicitPrice) : Math.round(qty * matchedCatalog.rate);
+          const labelName = `${matchedCatalog.name} (${qty} ${matchedCatalog.unit})`;
+
+          if (!usedItemNames.has(labelName)) {
+            usedItemNames.add(labelName);
+            foundItems.push({
+              name: matchedCatalog.name,
+              qty: qty,
+              unit: matchedCatalog.unit,
+              rate: matchedCatalog.rate,
+              amount: lineAmount,
+              provider: matchedCatalog.provider,
+              detail: `${qty} ${matchedCatalog.unit} @ Rs. ${matchedCatalog.rate}/${matchedCatalog.unit}`
+            });
+          }
+        } else {
+          // Completely custom item/product spoken by user (not in preset catalog)
+          const cleanSegment = seg.replace(/\b(order|send|please|want|need|give|buy|for|me|tomorrow|morning|evening|tonight|at|pm|am)\b/gi, '').trim();
+          if (cleanSegment.length >= 2) {
+            const qty = extractQuantityNear(seg, 0);
+            const unitRate = 75;
+            const amount = explicitPrice !== null ? Math.round(explicitPrice) : Math.round(qty * unitRate);
+            foundItems.push({
+              name: cleanSegment.charAt(0).toUpperCase() + cleanSegment.slice(1),
+              qty: qty,
+              unit: 'item',
+              rate: unitRate,
+              amount: amount,
+              provider: 'Local Village Coordinator & Hub',
+              detail: `Dynamic Item (${qty} x Rs. ${unitRate} dynamic estimate)`
+            });
+          }
+        }
+      });
+
+      if (foundItems.length === 0) {
+        const qty = extractQuantityNear(lower, 0);
+        const amount = Math.round(qty * 85);
+        foundItems.push({
+          name: rawText.trim(),
+          qty: qty,
+          unit: 'item',
+          rate: 85,
+          amount: amount,
+          provider: 'Local Village Coordinator & Hub',
+          detail: `Custom Voice Order (${qty} x Rs. 85)`
+        });
+      }
+
+      return foundItems;
+    }
+
+    // Example quick-fill chips
+    document.querySelectorAll('.chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        transcriptInput.value = chip.getAttribute('data-example');
+        micStatus.textContent = 'Example order loaded. Tap "Calculate Dynamic Order & Bill".';
+      });
+    });
 
     // Hybrid Voice Recording State (MediaRecorder + SpeechRecognition)
     let mediaRecorder = null;
@@ -373,18 +668,10 @@
     let isRecording = false;
     let activeRecognition = null;
 
-    // Sample quick-fill chips for instant demo
-    document.querySelectorAll('.chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        transcriptInput.value = chip.getAttribute('data-sample');
-        micStatus.textContent = 'Voice sample loaded. Ready to process.';
-      });
-    });
-
     async function toggleMicRecording() {
       if (!isRecording) {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          micStatus.textContent = 'Microphone access is not available in this browser. Please select a sample or type below.';
+          micStatus.textContent = 'Microphone access is not available in this browser. Type or tap an example below.';
           return;
         }
 
@@ -406,16 +693,15 @@
             const sizeKb = Math.max(1, Math.round(audioBlob.size / 1024));
 
             micStatus.innerHTML = `
-              <div>Voice recorded (${sizeKb} KB). Tap "Understand Voice Request" below.</div>
+              <div>Voice recorded (${sizeKb} KB). Tap "Calculate Dynamic Order & Bill" below.</div>
               <audio class="recorded-audio-player" controls src="${audioUrl}"></audio>
             `;
 
             if (!transcriptInput.value.trim()) {
-              transcriptInput.value = '1 kg banana, 1 kg grapes, and fresh dinner meal';
+              transcriptInput.value = '2 kg banana, 1 kg grapes, and 2 rotis';
             }
           };
 
-          // Attach live SpeechRecognition alongside MediaRecorder when supported
           const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (SpeechRec) {
             try {
@@ -434,10 +720,7 @@
                 }
               };
 
-              activeRecognition.onerror = () => {
-                // Keep MediaRecorder active even if SpeechRecognition throws an error
-              };
-
+              activeRecognition.onerror = () => {};
               activeRecognition.start();
             } catch (_) {
               activeRecognition = null;
@@ -447,11 +730,11 @@
           mediaRecorder.start();
           isRecording = true;
           micBtn.classList.add('listening');
-          micStatus.textContent = 'Recording... Speak your order now, then tap mic again to stop.';
+          micStatus.textContent = 'Recording... Speak your items and quantities, then tap Mic again to stop.';
         } catch (err) {
           isRecording = false;
           micBtn.classList.remove('listening');
-          micStatus.textContent = 'Mic permission denied or no mic found. Allow microphone access in browser settings or use sample buttons below.';
+          micStatus.textContent = 'Mic permission denied or unavailable. Type or select an example below.';
         }
       } else {
         isRecording = false;
@@ -472,7 +755,6 @@
 
     micBtn.addEventListener('click', toggleMicRecording);
 
-    // Voice Read-Back (Text-to-Speech)
     function speakText(message) {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
@@ -482,139 +764,96 @@
       window.speechSynthesis.speak(utterance);
     }
 
-    // Smart Request Parser & Local Village Matcher
     parseBtn.addEventListener('click', () => {
       const raw = transcriptInput.value.trim();
       if (!raw) {
-        alert('Please speak or select a sample voice request first.');
+        alert('Please speak, type, or tap an example request first.');
         return;
       }
 
-      const lower = raw.toLowerCase();
-      const matches = [];
-      let itemTotal = 0;
+      const items = parseDynamicRequest(raw);
+      const subtotal = items.reduce((sum, item) => sum + item.amount, 0);
+      const parsedFee = parseInt(deliveryFeeInput.value, 10);
+      const deliveryFee = Number.isFinite(parsedFee) && parsedFee >= 0 ? parsedFee : 25;
+      const grandTotal = subtotal + deliveryFee;
 
-      // Detect Home-Cooked Food
-      if (
-        lower.includes('roti') ||
-        lower.includes('dal') ||
-        lower.includes('dinner') ||
-        lower.includes('meal') ||
-        lower.includes('biryani') ||
-        lower.includes('dosa') ||
-        lower.includes('idli') ||
-        raw.includes('రోటీ') ||
-        raw.includes('పప్పు') ||
-        raw.includes('భోజనం')
-      ) {
-        matches.push({
-          category: 'Home-Cooked Meal',
-          provider: 'Lakshmi Home Kitchen (0.6 km in village)',
-          detail: 'Fresh Village Home Meal — Ready in 35 mins',
-          price: 90
-        });
-        itemTotal += 90;
-      }
+      currentParsedOrder = {
+        requestText: raw,
+        items: items,
+        itemsSummary: items.map((i) => `${i.name} (${i.qty} ${i.unit}) = Rs. ${i.amount}`).join(', '),
+        subtotal: subtotal,
+        deliveryFee: deliveryFee,
+        total: grandTotal
+      };
 
-      // Detect Fresh Vegetables & Fruits
-      if (
-        lower.includes('vegetable') ||
-        lower.includes('tomato') ||
-        lower.includes('morning') ||
-        lower.includes('banana') ||
-        lower.includes('grape') ||
-        lower.includes('apple') ||
-        lower.includes('fruit') ||
-        raw.includes('కూరగాయలు')
-      ) {
-        matches.push({
-          category: 'Farm-Fresh Vegetables & Fruits',
-          provider: 'Raju Village Farm Cart (0.9 km)',
-          detail: 'Morning Doorstep Basket (Fresh Village Produce)',
-          price: 80
-        });
-        itemTotal += 80;
-      }
-
-      // Detect Kirana Groceries
-      if (
-        lower.includes('rice') ||
-        lower.includes('milk') ||
-        lower.includes('kirana') ||
-        lower.includes('grocery') ||
-        lower.includes('dal') ||
-        lower.includes('rajma')
-      ) {
-        matches.push({
-          category: 'Local Kirana Essentials',
-          provider: 'Sri Venkateswara Village Kirana (0.4 km)',
-          detail: 'Daily Grocery, Pulses & Milk Pack',
-          price: 110
-        });
-        itemTotal += 110;
-      }
-
-      // Detect Household Helper
-      if (
-        lower.includes('helper') ||
-        lower.includes('clean') ||
-        lower.includes('chore') ||
-        lower.includes('wash')
-      ) {
-        matches.push({
-          category: 'Verified Household Helper',
-          provider: 'Padma (Verified Local Helper • 4.9★)',
-          detail: '1-Hour Evening Kitchen & Home Cleaning Support',
-          price: 150
-        });
-        itemTotal += 150;
-      }
-
-      // Fallback general request if custom phrase used
-      if (matches.length === 0) {
-        matches.push({
-          category: 'Custom Village Assistance',
-          provider: 'Village Coordinator & Local Kirana Hub (0.8 km)',
-          detail: `Spoken Request: "${raw}"`,
-          price: 100
-        });
-        itemTotal += 100;
-      }
-
-      const villageDeliveryFee = 25;
-      const grandTotal = itemTotal + villageDeliveryFee;
-
-      parsedItemsContainer.innerHTML = matches
+      parsedItemsContainer.innerHTML = items
         .map(
-          m => `
+          (item) => `
           <div class="match-card">
-            <h4>${m.category} — ₹${m.price}</h4>
-            <p><strong>Provider:</strong> ${m.provider}</p>
-            <p>${m.detail}</p>
+            <h4>${item.name} — Qty: ${item.qty} ${item.unit} — Rs. ${item.amount}</h4>
+            <p><strong>Calculation:</strong> ${item.detail}</p>
+            <p><strong>Provider:</strong> ${item.provider}</p>
           </div>
         `
         )
         .join('');
 
       feeSummary.innerHTML = `
-        <strong>Transparent Village Estimate:</strong><br/>
-        • Service & Items Subtotal: ₹${itemTotal}<br/>
-        • Extra Rural Doorstep Delivery Fee: ₹${villageDeliveryFee} <em>(Saves 14 km town trip)</em><br/>
-        <strong>• Total Payable on Delivery: ₹${grandTotal}</strong>
+        <strong>Dynamic Bill Breakdown:</strong><br/>
+        • Total Items Count: ${items.length}<br/>
+        • Items Subtotal: Rs. ${subtotal}<br/>
+        • Doorstep Delivery Fee: Rs. ${deliveryFee}<br/>
+        <strong>• Grand Total Payable: Rs. ${grandTotal}</strong>
       `;
 
-      latestVoiceSummary = `Order matched with ${matches.length} local village providers. Total amount including 25 rupees rural doorstep delivery fee is ${grandTotal} rupees. Tap confirm to lock your order.`;
+      latestVoiceSummary = `Calculated ${items.length} items. Items subtotal is ${subtotal} rupees, delivery fee is ${deliveryFee} rupees, and total payable is ${grandTotal} rupees.`;
 
       matchSection.classList.remove('hidden');
       speakText(latestVoiceSummary);
     });
 
-    // One-Tap Voice Confirmation
     confirmOrderBtn.addEventListener('click', () => {
+      if (!currentParsedOrder) {
+        alert('Please click "Calculate Dynamic Order & Bill" first.');
+        return;
+      }
+
       currentStep = 0;
       updateTimeline();
       statusSection.classList.remove('hidden');
-      const confirmMsg = 'Voice confirmed! Your request is locked and assigned to your local village providers.';
+
+      const now = new Date();
+      const timestamp = now.toLocaleString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+
+      const orderId = 'GVA-' + String(now.getTime()).slice(-6);
+      activeOrderId = orderId;
+      const customerName = customerNameInput.value.trim() || 'Village Customer';
+
+      const newOrderRecord = {
+        id: orderId,
+        customer: customerName,
+        timestamp: timestamp,
+        requestText: currentParsedOrder.requestText,
+        itemsSummary: currentParsedOrder.itemsSummary,
+        subtotal: currentParsedOrder.subtotal,
+        deliveryFee: currentParsedOrder.deliveryFee,
+        total: currentParsedOrder.total,
+        status: '1. Voice Confirmed'
+      };
+
+      const orders = loadOrders();
+      orders.unshift(newOrderRecord);
+      saveOrders(orders);
+      renderOrderHistory();
+
+      const confirmMsg = `Order ${orderId} confirmed for ${customerName}. Total bill is ${newOrderRecord.total} rupees and saved to proof log.`;
       latestVoiceSummary = confirmMsg;
       speakText(confirmMsg);
     });
@@ -637,16 +876,74 @@
       if (currentStep < 3) {
         currentStep++;
         updateTimeline();
+        const stepLabels = [
+          '1. Voice Confirmed',
+          '2. Matched with Local Provider',
+          '3. Out for Doorstep Delivery',
+          '4. Completed at Doorstep'
+        ];
         const stepTexts = [
           'Step 1: Voice confirmed.',
-          'Step 2: Matched with your local village provider.',
-          'Step 3: Out for doorstep delivery in your village.',
-          'Step 4: Order completed at your doorstep. Thank you!'
+          'Step 2: Matched with local village provider.',
+          'Step 3: Out for doorstep delivery.',
+          'Step 4: Order completed at doorstep.'
         ];
         latestVoiceSummary = stepTexts[currentStep];
         speakText(latestVoiceSummary);
+
+        if (activeOrderId) {
+          const orders = loadOrders();
+          const target = orders.find((o) => o.id === activeOrderId);
+          if (target) {
+            target.status = stepLabels[currentStep];
+            saveOrders(orders);
+            renderOrderHistory();
+          }
+        }
       }
     });
+
+    whatsappShareBtn.addEventListener('click', () => {
+      const orders = loadOrders();
+      const latest = orders[0];
+      if (!latest) {
+        alert('Confirm an order first to send bill and proof.');
+        return;
+      }
+      const msg =
+        `GramVoice Assist Order Bill & Proof%0A` +
+        `Order ID: ${latest.id}%0A` +
+        `Customer: ${latest.customer}%0A` +
+        `Time: ${latest.timestamp}%0A` +
+        `Items: ${latest.itemsSummary}%0A` +
+        `Subtotal: Rs. ${latest.subtotal} | Delivery: Rs. ${latest.deliveryFee}%0A` +
+        `Total Bill: Rs. ${latest.total}%0A` +
+        `Status: ${latest.status}`;
+      window.open(`https://wa.me/?text=${msg}`, '_blank');
+    });
+
+    exportOrdersBtn.addEventListener('click', () => {
+      const orders = loadOrders();
+      if (orders.length === 0) {
+        alert('No orders to copy yet.');
+        return;
+      }
+      const report = orders
+        .map(
+          (o) =>
+            `${o.id} | ${o.timestamp} | ${o.customer} | ${o.itemsSummary} | Total: Rs. ${o.total} | ${o.status}`
+        )
+        .join('\n');
+      navigator.clipboard?.writeText(report);
+      alert('Order Proof Report copied to clipboard!');
+    });
+
+    clearOrdersBtn.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      renderOrderHistory();
+    });
+
+    renderOrderHistory();
   </script>
 </body>
 </html>
